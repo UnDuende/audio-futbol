@@ -1,5 +1,9 @@
 # Changelog
 
+## Próxima versión
+
+- **LigaPro de Ecuador 2026:** 16 clubes con plantilla real de la temporada 2026, con el formato completo del campeonato ecuatoriano. La fase inicial son 30 fechas de todos contra todos a ida y vuelta; al terminarla los puntos y los goles se arrastran completos a la fase final, que reparte a los clubes en tres tablas: el hexagonal por el título con los seis primeros, el cuadrangular por el cupo a la Copa Sudamericana del séptimo al décimo y el hexagonal del descenso del undécimo al decimosexto, donde los dos peores bajan a la Serie B. Son 312 partidos por temporada. Se suman once clubes nuevos (Macará, Orense, Universidad Católica del Ecuador, Guayaquil City, Deportivo Cuenca, Libertad FC, Leones FC, Mushuc Runa, Técnico Universitario, Delfín y Manta FC) y se actualizan las plantillas de Barcelona de Guayaquil, Emelec, Independiente del Valle, LDU Quito y Aucas, que también juegan la Libertadores y la Sudamericana. Tiene partida guardada propia en **Nuevo juego > LigaPro de Ecuador**.
+
 ## v0.20.1
 
 - **Reinicio tras actualizar desde el juego:** después de instalar una actualización, el juego se reabría con el error «Failed to load Python DLL ... python312.dll». El ejecutable nuevo intentaba usar la carpeta temporal de la versión anterior, que ya se había borrado al cerrarse. Ahora el actualizador lo abre como una instancia nueva. La corrección se aplica a partir de las actualizaciones que se instalen desde esta versión; si te pasó antes, cierra el aviso y abre `AudioFutbol.exe` otra vez: la actualización ya quedó instalada.

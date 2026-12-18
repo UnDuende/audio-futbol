@@ -10,6 +10,8 @@ Audiojuego de fútbol accesible para personas ciegas y con baja visión en Windo
 2. Extrae el contenido en una carpeta con permisos de escritura.
 3. Ejecuta `AudioFutbol.exe`. El juego conserva tus partidas (`saves/`, `.sav`), tu configuración (`config.json`) y tu mapa de sonidos (`sonidos.txt`) entre actualizaciones.
 
+La versión portable ya incluye las voces de la cabina (Piper) y las frases pregrabadas del relator. No hace falta instalar nada más.
+
 ### Opción 2: ejecución desde código fuente (entorno Conda `futbol`)
 
 ```powershell
@@ -28,6 +30,15 @@ pip install -e ".[dev]"
 pythonw -m audiofutbol
 ```
 
+Para escuchar al relator y al analista con sus propias voces, instala Piper y descarga los dos modelos de voz en la carpeta `voces`. Los modelos no están en el repositorio por su tamaño:
+
+```powershell
+pip install -e ".[voces]"
+python -m piper.download_voices --download-dir voces es_ES-davefx-medium es_ES-sharvard-medium
+```
+
+Sin Piper o sin los modelos, la cabina se lee con la voz de tu lector de pantalla.
+
 También puedes iniciar desde terminal con `python -m audiofutbol`.
 
 ## Accesibilidad, voz y audio
@@ -37,6 +48,8 @@ También puedes iniciar desde terminal con `python -m audiofutbol`.
 - **Ventana accesible sin consola**: muestra el título de pantalla, el motor TTS activo, el estado en vivo del partido, el último mensaje hablado y las opciones del menú en alto contraste.
 - **Audio normalizado EBU R128 y curva perceptual**: los efectos (`sonidos/`), música (`musica/`) y temas (`temas/`) están normalizados entre `-16.5` y `-22.5 LUFS` para no saturar ni tapar la voz del lector de pantalla. Los controles de volumen usan una curva exponencial suave con deslizador maestro y pasos de 5 por ciento.
 - **Guardado seguro y migración heredada**: todas las partidas se guardan en formato JSON versionado dentro de `saves/`. Si existen partidas `.sav` de versiones anteriores (`v0.2`–`v0.14`) en la carpeta raíz o en `saves/`, se detectan y migran automáticamente con un deserializador restringido.
+- **Cabina de relator y analista con voces propias**: dos voces neuronales de Piper conversan antes, durante y después del partido sin necesidad de internet. Piper trabaja en un proceso aparte; si falla, la línea se lee con el lector de pantalla y el juego sigue. `Espacio` o `Escape` saltan la línea y `Control` la corta.
+- **Frases pregrabadas del relator**: 118 audios en `audios_generados/` suenan en los goles (según cómo se marcan), tiros desviados, postes, atajadas, penales, tarjetas, el VAR y algunas situaciones graciosas. No cambian el resultado del partido y se pueden reemplazar por grabaciones propias.
 - **Actualizador integrado vía GitHub Releases**: comprueba actualizaciones al iniciar (configurable) o bajo demanda en Opciones, lee el historial de novedades antes de confirmar, verifica el hash **SHA-256** del paquete y protege frente a *Zip-Slip* sin sobrescribir `saves/`, `.sav`, `config.json` ni `sonidos.txt`.
 
 ## Competiciones y personalización
@@ -45,7 +58,8 @@ También puedes iniciar desde terminal con `python -m audiofutbol`.
 |---|---|---|
 | Mundial | 8, 16, 32 o 48 selecciones (oficial o personalizado) | Fase de grupos (en 48 equipos pasan los 2 primeros y 8 mejores terceros), eliminatorias, tercer lugar y final |
 | Liga de Naciones | 8, 16, 32 o 48 selecciones (oficial o personalizado) | Liga a una vuelta, eliminatorias a ida y vuelta (gol de visitante configurable) y final a partido único |
-| Copa América | 16 selecciones (10 de Conmebol y 6 invitadas) o edición personalizada de 8 o 16 | 4 grupos de 4 a una vuelta, cuartos, semifinales, tercer lugar y final |
+| Copa América | 16 selecciones (10 de Conmebol y 6 invitadas) o edición personalizada de 8 o 16 | 4 grupos de 4 a una vuelta, cuartos, semifinales, tercer lugar y final; sede opcional en México, Brasil o Argentina con estadio de la final a elegir |
+| Eliminatoria Latinoamericana al Mundial | 16 selecciones de América (10 de Conmebol y 6 de Concacaf) | Todos contra todos a ida y vuelta (30 jornadas); los 8 primeros van al Mundial y el noveno juega un repechaje contra Jordania |
 | Liga de Campeones de la UEFA | 36 clubes | Fase de liga de 8 fechas, play-off del 9 al 24, eliminatorias a ida y vuelta y final única en Madrid |
 | Copa Libertadores | 32 clubes (con 4 clubes mexicanos o solo Sudamérica) | 8 grupos de 4, ida y vuelta sin tiempo extra ni gol de visitante, final única en Montevideo |
 | Copa Sudamericana | 32 clubes (28 sudamericanos y 4 mexicanos) | 8 grupos de 4, ida y vuelta sin tiempo extra ni gol de visitante, final única en Asunción |
@@ -58,8 +72,9 @@ También puedes iniciar desde terminal con `python -m audiofutbol`.
 | División Profesional de Bolivia | 16 clubes | 30 jornadas a ida y vuelta sin playoffs; campeón el que suma más puntos |
 | Brasileirão Série A 2026 | 20 clubes | 38 jornadas de ida y vuelta; campeón por puntos, zonas continentales y cuatro descensos |
 | Brasileirão Série B 2026 | 20 clubes | 38 jornadas de ida y vuelta; dos ascensos directos, dos por repechaje y cuatro descensos |
-| Copa de clubes personalizada | 8, 16, 32 o 64 clubes libres | Selección libre desde el catálogo global de clubes, grupos y eliminatorias |
+| Copa de clubes personalizada | 8, 16, 32 o 64 clubes libres, con sede opcional en un país con liga | Primero eliges la sede y el estadio de la final, luego los clubes; grupos de 4 a una vuelta (3 partidos) y eliminatorias |
 | Partido amistoso | 57 selecciones (48 del Mundial y 9 adicionales) | Partido único en formato amistoso o eliminatoria con tiempo extra y penales |
+| Amistoso de clubes | Cualquier club del catálogo global | Partido único entre dos clubes en el estadio de uno, o en un estadio neutral de un país con liga, en formato amistoso o eliminatoria |
 
 En las competiciones de clubes puedes activar **Personalizar participantes** antes de iniciar para intercambiar cualquier club conservando el formato del torneo. Para agregar equipos, selecciones o torneos nuevos, consulta la [Guía para colaboradores](COLABORAR.md).
 
@@ -76,6 +91,10 @@ En **Nuevo juego → Modo carrera**, elige cualquier club del catálogo por nomb
 - **Oficina → Director técnico:** consulta los puntos y la reputación del DT, dimite o busca un nuevo puesto. Cuando cambias de club, el dinero y los jugadores se quedan en el club anterior.
 
 El progreso se guarda tras cada avance o cambio confirmado. Retómalo desde **Partidas guardadas → Continuar: Carrera mundial de DT**. Consulta la [guía de la carrera mundial](docs/carrera-dt-mundial.md) para ver los pasos de prueba y cómo funcionan los plazos. Un guardado anterior de la carrera exclusiva de Brasil sigue visible si ya existía; no se ofrece esa modalidad al iniciar una partida nueva.
+
+## Bitácora de partidos
+
+En el menú principal, elige **Bitácora de partidos**. El juego anota solo cada partido que juegas o simulas en torneos y amistosos: figura del partido, goleadores, asistentes, mejor portero, árbitro, estado del césped y ánimo final. También muestra un ranking de los jugadores más valiosos de todos los torneos. Se guarda en `saves/bitacora_partidos.json`.
 
 ## Crear equipos y torneos
 
@@ -123,12 +142,16 @@ El historial no guarda las opciones al recorrer menús o el tablero táctico. Pu
 |---|---|
 | Ataque (atajos rápidos) | `Q` cambio de frente, `F` pase filtrado, `R` regate, `D` disparo, `B` conducir el balón |
 | Defensa (atajos rápidos) | `1` presionar arriba, `2` defender en bloque, `3` salir a marcar, `4` preparar contraataque, `5` barrida, `6` falta táctica, `7` trampa del fuera de juego |
-| Táctica y contexto | `X` abrir táctica en vivo (esquema, posiciones, cobradores, mentalidad, rendimiento y rival), `N` lector estructurado con estado del partido (marcador, esquemas, ánimo, clima, tensión y llegadas por banda) |
+| Táctica y contexto | `X` abrir táctica en vivo (esquema, posiciones, cobradores, roles de jugadores, mentalidad, rendimiento y rival), `N` lector estructurado con estado del partido (marcador, esquemas, ánimo, clima, tensión y llegadas por banda) |
 | Información en vivo | `M` marcador y global, `T` minuto, `P` posesión, lugar exacto del balón (media luna, círculo central, mitad del terreno), carril, portador y quién lo marca, `G` goles, `A` tarjetas, `E` tiros y tiros a puerta, `S` estadísticas |
 | Gestión y ayuda | `C` pedir cambio al cuarto árbitro (se aplica en la siguiente detención; 5 cambios + 1 en tiempo extra), `L` alineación en campo, `H` hacer tiempo, `V` historial del VAR, `F1` ayuda de atajos |
+| Árbitro, césped, ánimo y figura | `I` cómo es el árbitro y qué ha sancionado, `O` estado del césped y riesgo de lesiones, `U` ánimo de los dos equipos, `J` figura del partido hasta ahora |
+| Cabina | `Espacio` o `Escape` saltan la línea del relator o del analista, `Control` corta la voz o la frase pregrabada que esté sonando |
 | Resumen y recuento | `Espacio` salta a la siguiente sección (goles, jugadas, estadísticas), `Escape` cancela la narración |
 
 En amistosos y torneos, abre **Preparación del partido → Cambios por situación**, o pulsa **X → Cambios por situación** en juego. Elige quién sale, quién entra, la condición y el minuto mínimo. Por ejemplo: «Si se lesiona este jugador, desde el inicio» o «si vamos perdiendo, desde el minuto 65». Puedes preparar hasta tres reglas por partido. Se aplican en una detención si se cumple la condición y queda cupo; si no hay un cambio programado viable por lesión, puedes hacerlo manualmente. Estos planes no se guardan para el siguiente partido, salvo los que configures en Gestión del club dentro de la carrera.
+
+Cada partido tiene un árbitro con su carácter (tarjetero, normal o permisivo; poco cordial, normal o dialogante), un estado del césped que influye en lesiones, cansancio y pases, y un ánimo de cada equipo que cambia con el marcador y el reloj. Las faltas se cobran desde el lugar donde ocurrieron y, en los tiros libres cercanos, puedes poner un cocodrilo detrás de la barrera o disparar por abajo.
 
 ## Menú de Opciones
 
@@ -136,8 +159,8 @@ El menú de **Opciones** está organizado por categorías para facilitar la nave
 
 | Categoría | Ajustes disponibles |
 |---|---|
-| Audio | Volumen maestro, interruptor general de música, volumen de música, volumen de efectos, volumen del ambiente de tribuna y volumen de reacciones del público (aplausos y abucheos), todos de 5 en 5 por ciento; igualar el volumen de todos los sonidos; y salida de audio del juego, para escuchar el partido por un dispositivo y el lector de pantalla por otro |
-| Partido y reglas | Duración de cada jugada (2 minutos, 1 minuto o 30 segundos), VAR, aviso de tiros a puerta, gol de visitante en la Liga de Naciones, ceremonias previas y de premiación, posición detallada del balón y aviso de quién te marca |
+| Audio | Volumen maestro, interruptor general de música, volumen de música, volumen de efectos, volumen del ambiente de tribuna, volumen de reacciones del público (aplausos y abucheos) y volumen de la cabina, todos de 5 en 5 por ciento; igualar el volumen de todos los sonidos; y salida de audio del juego, para escuchar el partido por un dispositivo y el lector de pantalla por otro |
+| Partido y reglas | Duración de cada jugada (2 minutos, 1 minuto o 30 segundos), VAR, aviso de tiros a puerta, gol de visitante en la Liga de Naciones, ceremonias previas y de premiación, posición detallada del balón, aviso de quién te marca, cabina de relator y analista y frases pregrabadas del relator |
 | Voz y accesibilidad | Salida a línea Braille con NVDA y prueba de voz con estado de la DLL |
 | Actualizaciones | Búsqueda manual en GitHub Releases con lector de cambios e interruptor de búsqueda automática al iniciar |
 | Leer las reglas del juego | Lector interactivo con el reglamento completo y controles |
@@ -156,6 +179,7 @@ El código sigue una arquitectura modular que separa el dominio puro de fútbol,
 | [src/audiofutbol/scenes/](src/audiofutbol/scenes/base.py) | Máquina de escenas: menú principal, hubs de torneos, personalización, amistosos, partido, opciones y actualizador |
 | `datos/` y `competiciones/` | Bases CSV de selecciones y clubes, estadios y calendarios/participantes en JSON |
 | `sonidos/`, `musica/` y `temas/` | Recursos de audio normalizados y mapeados mediante `sonidos.txt` |
+| `voces/` y `audios_generados/` | Modelos de voz de Piper para la cabina y frases pregrabadas del relator (texto en `datos/frases_relator.txt`) |
 | `scripts/` y `tests/` | Scripts de compilación/limpieza/audio y suite automatizada con `pytest` |
 
 ## Desarrollo, pruebas y compilación
@@ -179,8 +203,18 @@ Opciones de `.\scripts\setup_and_build.ps1`:
 - `-CleanAfter`: elimina `build/`, `dist/` y `AudioFutbol.spec` al finalizar.
 - `-SkipTests`: omite `pytest` antes de compilar.
 
+Si no usas la terminal, `COMPILAR.bat` compila con doble clic y deja `AudioFutbol_Portable.zip` en la carpeta del juego. `GENERAR_FRASES.bat` crea las frases del relator que falten a partir de `datos/frases_relator.txt`.
+
+El script instala Piper. Si los modelos de `voces/` están presentes, el ejecutable incluye Piper, las voces y las frases; si no, se compila sin voces propias y la cabina usa el lector de pantalla.
+
 También puedes compilar directamente con `python scripts/build_exe.py` dentro del entorno activo. Para reglas detalladas de contribución en código consulta [AGENTS.md](AGENTS.md), y para el historial de versiones revisa [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencias de terceros
 
 Las DLL del cliente controlador de NVDA incluidas en `lib/` se distribuyen bajo la licencia oficial de NVDA en [lib/LICENCIA_NVDA_controllerClient.txt](lib/LICENCIA_NVDA_controllerClient.txt).
+
+Las voces de la cabina usan [Piper](https://github.com/OHF-Voice/piper1-gpl). El relator usa `es_ES-davefx-medium` (datos CC0) y el analista usa `es_ES-sharvard-medium` (corpus Sharvard de la Universidad de Edimburgo, licencia Creative Commons Atribución 3.0). Los detalles están en [voces/LEEME.txt](voces/LEEME.txt).
+
+## Créditos
+
+Esta versión incluye el trabajo de Asuma-Sarutovi: cabina de relator y analista, frases pregrabadas, árbitro, césped, ánimo, bitácora de partidos, capitanes, Eliminatoria Latinoamericana, sedes de torneos, amistoso de clubes, roles de jugadores y tiros libres. Gracias también a quienes aportan plantillas y reportan errores en QCSalón.

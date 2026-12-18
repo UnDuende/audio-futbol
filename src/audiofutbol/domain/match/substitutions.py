@@ -18,6 +18,7 @@ from audiofutbol.domain.match.board import (
 )
 from audiofutbol.domain.match.conditional_change_menu import edit_change_plan
 from audiofutbol.domain.match.conditional_changes import ConditionalChange
+from audiofutbol.domain.match.pitch import injury_remark
 from audiofutbol.domain.match.ports import MatchIO
 from audiofutbol.domain.match.state import MatchState
 from audiofutbol.domain.models import POSITION_NAMES_ES, Player
@@ -592,7 +593,7 @@ class SubstitutionManager:
     def check_injuries(self) -> None:
         for team_idx in (0, 1):
             if not self.state.xi[team_idx] or not self.state.roll(
-                0.006 / self.state.factor
+                0.006 * self.state.pitch.injury_mod / self.state.factor
             ):
                 continue
             weights = [
@@ -608,6 +609,7 @@ class SubstitutionManager:
             self._speak(
                 f"¡{player.name}, de {self.state.team_name(team_idx)}, "
                 "se queda tendido en el campo! Parece una lesión."
+                + injury_remark(self.state.pitch)
             )
             self.state.add_highlight(
                 f"Se lesiona {player.name}, de {self.state.team_name(team_idx)}."
@@ -640,6 +642,7 @@ class SubstitutionManager:
                 delta = (
                     rates.get(role, 2.0)
                     * mult
+                    * self.state.pitch.fatigue_mod
                     * self.state.rng.uniform(0.8, 1.2)
                     / self.state.factor
                 )

@@ -26,6 +26,7 @@ class SpeechService:
         self._cursor: int = -1
         self._last_message = ""
         self._listeners: list[Callable[[str, bool], None]] = []
+        self._silence_listeners: list[Callable[[], None]] = []
 
     def add_listener(self, listener: Callable[[str, bool], None]) -> None:
         """Subscribe a listener (e.g., HUD caption renderer) to spoken messages."""
@@ -98,6 +99,36 @@ class SpeechService:
             self._cursor = len(self._history)
         return self._emit(message, interrupt=interrupt)
 
+    def record_only(self, text: str) -> bool:
+        """Store a line in history, HUD and braille without sending it to a voice.
+
+        Used for lines that another channel (the booth voices) already played.
+        """
+        message = str(text)
+        if not message:
+            return False
+        self._last_message = message
+        self._history.append(message)
+        self._cursor = len(self._history) - 1
+        for listener in self._listeners:
+            try:
+                listener(message, False)
+            except Exception:
+                pass
+        if self.braille_enabled:
+            for backend in self._backends:
+                try:
+                    if backend.is_available():
+                        backend.braille(message)
+                        break
+                except Exception:
+                    continue
+        return True
+
+    def add_silence_listener(self, callback: Callable[[], None]) -> None:
+        """Run `callback` whenever the user silences speech (Ctrl)."""
+        self._silence_listeners.append(callback)
+
     def repeat_last(self) -> bool:
         """Repeat the most recent spoken message without adding a duplicate to history."""
         if not self._last_message:
@@ -134,7 +165,12 @@ class SpeechService:
         return self._emit(self._history[self._cursor], interrupt=True)
 
     def silence(self) -> None:
-        """Cancel speech on every available backend."""
+        """Cancel speech on every available backend and any extra voice channel."""
+        for callback in self._silence_listeners:
+            try:
+                callback()
+            except Exception:
+                pass
         for backend in self._backends:
             try:
                 if backend.is_available():

@@ -73,6 +73,24 @@ def _position_text(enabled: bool) -> str:
     return f"Posición detallada del balón: {status}"
 
 
+def _phrases_text(enabled: bool) -> str:
+    status = (
+        "activadas, el relator grita los goles y comenta las jugadas"
+        if enabled
+        else "desactivadas"
+    )
+    return f"Frases pregrabadas del relator: {status}"
+
+
+def _booth_text(enabled: bool) -> str:
+    status = (
+        "activada, el relator y el analista conversan en el partido"
+        if enabled
+        else "desactivada"
+    )
+    return f"Cabina de relator y analista: {status}"
+
+
 def _marker_text(enabled: bool) -> str:
     status = (
         "activado, el rival que sale a marcarte dice su nombre y su puesto"
@@ -212,6 +230,16 @@ def _run_audio_options(ctx: GameContext) -> None:
             "Se vuelve a la salida predeterminada del sistema."
         )
 
+    def adjust_booth(delta: int) -> str:
+        cfg.vol_cabina = _step_volume(cfg.vol_cabina, delta)
+        ctx.audio.stop_voice()
+        voices = ctx.voices
+        if voices is not None and voices.available():
+            wav = voices.synthesize("Relator", "Así se escucha la cabina de transmisión.")
+            if wav is not None:
+                ctx.audio.play_voice(wav)
+        return f"Volumen de la cabina: {round(cfg.vol_cabina * 100)} por ciento"
+
     entries = [
         _OptionItem(
             label=lambda: f"Volumen maestro: {round(cfg.vol_maestro * 100)} por ciento",
@@ -249,6 +277,11 @@ def _run_audio_options(ctx: GameContext) -> None:
         _OptionItem(
             label=lambda: _device_text(cfg.dispositivo_audio),
             on_adjust=cycle_device,
+        ),
+        _OptionItem(
+            label=lambda: f"Volumen de la cabina: {round(cfg.vol_cabina * 100)} por ciento",
+            on_adjust=adjust_booth,
+            on_select=slider_hint,
         ),
     ]
     _run_section_menu(
@@ -292,6 +325,18 @@ def _run_match_options(ctx: GameContext) -> None:
         cfg.marcaje_anunciado = not cfg.marcaje_anunciado
         return _marker_text(cfg.marcaje_anunciado)
 
+    def toggle_booth(_delta: int) -> str:
+        cfg.cabina = not cfg.cabina
+        if cfg.cabina and ctx.voices is not None:
+            ctx.voices.reset()
+        return _booth_text(cfg.cabina)
+
+    def toggle_phrases(_delta: int) -> str:
+        cfg.frases = not cfg.frases
+        if not cfg.frases:
+            ctx.audio.stop_phrase()
+        return _phrases_text(cfg.frases)
+
     entries = [
         _OptionItem(label=lambda: _pace_text(cfg.turno_seg), on_adjust=adjust_pace),
         _OptionItem(label=lambda: _var_text(cfg.var), on_adjust=toggle_var),
@@ -315,6 +360,8 @@ def _run_match_options(ctx: GameContext) -> None:
             label=lambda: _marker_text(cfg.marcaje_anunciado),
             on_adjust=toggle_marker,
         ),
+        _OptionItem(label=lambda: _booth_text(cfg.cabina), on_adjust=toggle_booth),
+        _OptionItem(label=lambda: _phrases_text(cfg.frases), on_adjust=toggle_phrases),
     ]
     _run_section_menu(
         ctx,

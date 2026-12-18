@@ -6,11 +6,17 @@ import random
 import time
 from typing import Callable
 
+from audiofutbol.domain.match.booth import MatchBooth
 from audiofutbol.domain.match.ceremonies import is_final_phase, play_beats, prematch_beats
+from audiofutbol.domain.models import pick_captain
 from audiofutbol.domain.match.commentary import CommentaryContext, MatchCommentary
 from audiofutbol.domain.match.conditional_changes import ConditionalChange
 from audiofutbol.domain.match.field_position import KICKOFF
+from audiofutbol.domain.match.journal import compute_player_values, match_mvp_line
+from audiofutbol.domain.match.morale import MoodAnnouncer, play_edge
 from audiofutbol.domain.match.narration import Narrator
+from audiofutbol.domain.match.phrases import request_phrase
+from audiofutbol.domain.match.pitch import injury_remark, tired_player_warning, TIRED_ON_BAD_PITCH
 from audiofutbol.domain.match.ports import HeadlessMatchIO, MatchIO, MatchSettings
 from audiofutbol.domain.match.set_pieces import SetPieceResolver
 from audiofutbol.domain.match.state import LANE_SIDE_NAME, MatchState
@@ -78,7 +84,16 @@ class MatchEngine:
             yellow_card_limit=yellow_card_limit,
         )
         self.narrator = Narrator(self.state.rng)
+        self.mood_announcer = MoodAnnouncer()
         self.commentary = MatchCommentary(self.state, self._speak, commentary_context)
+        if commentary_context is not None and commentary_context.home_index is not None:
+            self.state.user_is_home = commentary_context.home_index == 0
+        elif commentary_context is not None:
+            self.state.user_is_home = False  # neutral ground: nobody is at home
+        self.booth = MatchBooth(
+            self.state, self._speak_as, self.commentary,
+            enabled=self.state.settings.booth_enabled,
+        )
         self.var = VarSystem(self.state, self.io, self._crowd_react)
         self.set_pieces = SetPieceResolver(
             self.state, self.io, self.var, self._choose, self._crowd_react, self.commentary
@@ -99,6 +114,14 @@ class MatchEngine:
     def _speak(self, text: str, interrupt: bool = False) -> None:
         if not self.state.muted:
             self.io.speak(text, interrupt=interrupt)
+
+    def _speak_as(self, role: str, text: str) -> None:
+        """Booth line by relator or analista, with its own voice when the IO has one."""
+        speak_voice = getattr(self.io, "speak_voice", None)
+        if speak_voice is None:
+            self._speak(f"{role}: {text}")
+        elif not self.state.muted:
+            speak_voice(role, text)
 
     def _sfx(self, event: str, pan: float | None = None) -> None:
         if not self.state.muted:
@@ -145,9 +168,10 @@ class MatchEngine:
         mood = self.state.mood_state[1]
         if mood in ("euforico", "confiado"):
             urg += 0.04
-        elif mood in ("ansioso", "frustrado", "caliente"):
+        elif mood in ("ansioso", "frustrado", "caliente", "desesperado"):
             urg += 0.06
-        return max(-0.14, min(0.24, urg))
+        urg += 0.12 * self.state.desperation(1)
+        return max(-0.14, min(0.30, urg))
 
     def _update_rival_context_and_tension(self) -> None:
         """Evolve rival tactical posture and announce match heat milestones when fouls pile up."""
@@ -280,12 +304,35 @@ class MatchEngine:
             self.io.read_lines("Estado del partido", lines)
             return "releer"
 
+        def k_referee() -> None:
+            st = self.state
+            yellows = sum(1 for _i, _n, t, _m in st.cards_log if t.startswith("amarilla") or t == "segunda amarilla")
+            reds = sum(1 for _i, _n, t, _m in st.cards_log if t in ("roja", "segunda amarilla"))
+            self.io.speak(st.referee_log.summary(st.referee, yellows, reds), interrupt=True)
+
+        def k_pitch() -> None:
+            pitch = self.state.pitch
+            text = f"El césped está {pitch.name_es}."
+            if pitch.warning:
+                text += f" {pitch.warning}"
+            self.io.speak(text, interrupt=True)
+
+        def k_mood() -> None:
+            self.io.speak(self.state.mood_summary(), interrupt=True)
+
+        def k_star() -> None:
+            self.io.speak(
+                match_mvp_line(compute_player_values(self.state), live=True), interrupt=True
+            )
+
         def k_help() -> None:
             self.io.speak(
                 "Atajos: M marcador. T tiempo. P posesión, lugar exacto del balón, carril y quién te marca. G goles. A tarjetas. "
                 "E tiros y tiros a puerta. S estadísticas. "
-                "X táctica: esquema, posiciones, cobradores, mentalidad y cambios por situación. "
+                "X táctica: esquema, posiciones, cobradores, roles, mentalidad y cambios por situación. "
                 "N estado estructurado del partido. H hacer tiempo. V VAR. "
+                "I árbitro: cómo es y qué ha sancionado. O estado del césped y riesgo de lesiones. "
+                "U ánimo de los dos equipos. J figura del partido hasta ahora. "
                 "C pedir cambio al cuarto árbitro (se aplica en la siguiente pausa). L alineación. "
                 "En ataque: Q cambio de frente, F pase filtrado, R regate, D disparo, B conducir. "
                 "En defensa: 1 presionar, 2 bloque, 3 marcar, 4 contraataque, 5 barrida, 6 falta táctica, 7 fuera de juego. "
@@ -308,6 +355,10 @@ class MatchEngine:
             "v": k_var,
             "x": k_tactic,
             "n": k_context,
+            "i": k_referee,
+            "o": k_pitch,
+            "u": k_mood,
+            "j": k_star,
             "f1": k_help,
         }
 
@@ -775,8 +826,10 @@ class MatchEngine:
             )
             return
 
-        mid_diff = (self.state.rating(0, "mid") - self.state.rating(1, "mid")) / 100.0
-        att_diff = (self.state.rating(0, "att") - self.state.rating(1, "dfn")) / 100.0
+        # Mood (rushed or confident) and a poor pitch nudge every pass and dribble of your side.
+        flow_edge = play_edge(self.state, 0) - self.state.pitch.ball_edge
+        mid_diff = (self.state.rating(0, "mid") - self.state.rating(1, "mid")) / 100.0 + flow_edge
+        att_diff = (self.state.rating(0, "att") - self.state.rating(1, "dfn")) / 100.0 + flow_edge
 
         if action == "corto":
             self._short_pass(z, carrier, mid_diff)
@@ -832,7 +885,9 @@ class MatchEngine:
         )
         self._sfx("regate", self.state.stereo_pan())
         duel = self.state.duel_advantage(carrier, defender)
-        if self.state.roll(0.42 + duel * 0.75 + self._rival_aggression() * 0.4):
+        if self.state.roll(
+            0.42 + duel * 0.75 + self._rival_aggression() * 0.4 + play_edge(self.state, 1)
+        ):
             self.state.dribbles_won[1] += 1
             self.state.zone = 3
             self.state.lane = 0 if self.state.roll(0.65) else self.state.lane
@@ -865,7 +920,7 @@ class MatchEngine:
             self.state.set_possession(0, 1, carrier=defender)
             self.subs.process_pending_substitution("el fuera de juego")
             return
-        if self.state.roll(0.42 + duel * 0.65):
+        if self.state.roll(0.42 + duel * 0.65 + play_edge(self.state, 1)):
             self.state.zone = 3
             self.state.lane = 0
             self.state.ball_carrier = striker
@@ -906,7 +961,7 @@ class MatchEngine:
         if rz == 2:
             style_w = self.state.rival_style.get("weights", {})
             mood = self.state.mood_state[1]
-            rush_shot = 14 if mood in ("ansioso", "frustrado", "caliente") else 0
+            rush_shot = 14 if mood in ("ansioso", "frustrado", "caliente", "desesperado") else 0
             confident_flair = 8 if mood in ("euforico", "confiado") else 0
             action_weights = [
                 ("shot", max(8, 30 + (22 if impatient else 0) + int(urgency * 80) + style_w.get("shot", 0) + rush_shot)),
@@ -1018,6 +1073,7 @@ class MatchEngine:
         rival = self.state.team_name(1)
         tp = self.state.tactic_profile()
         dfn_edge = (self.state.rating(0, "dfn") - self.state.rating(1, "att")) / 100.0
+        dfn_edge += play_edge(self.state, 0) * 0.6 + self.state.pitch.ball_edge * 0.8
         duel = self.state.duel_advantage(defender, carrier)
         solidity_bonus = self.state.block_solidity * 0.055
         strength = base + 0.07 + dfn_edge * 0.55 + duel * 0.45 + tp["block_bonus"] + solidity_bonus
@@ -1280,6 +1336,7 @@ class MatchEngine:
             if self.state.roll(0.92):
                 self.set_pieces.foul(0, rz, "tactica")
             else:
+                request_phrase(self.io, self.state.muted, "arbitro_no_ve")
                 self._speak("El árbitro deja seguir.")
                 self._rival_advance(1)
         else:
@@ -1294,8 +1351,10 @@ class MatchEngine:
         victim = self.state.ensure_ball_carrier(carrier_team)
         zr = self.state.zone if carrier_team == 0 else 3 - self.state.zone
         zr = max(0, min(3, zr))
+        edge = False
         if zr >= 3 and not self.state.roll(0.12):
             zr = 2  # inside the box a penalty stays rare; otherwise it is a free kick at the edge
+            edge = True
         self._speak(f"Minuto {self.state.minute_text()}.")
         if self.state.roll(0.05):
             f_type = "mano"
@@ -1305,7 +1364,7 @@ class MatchEngine:
             f_type = "tactica"
         else:
             f_type = "normal"
-        self.set_pieces.foul(offender, zr, f_type, victim=victim)
+        self.set_pieces.foul(offender, zr, f_type, victim=victim, edge=edge)
 
     def _midfield_clash(self) -> None:
         p0 = self.state.pick_player(0, {"MED": 4.0, "DEF": 2.5, "DEL": 1.5, "POR": 0.0})
@@ -1353,6 +1412,30 @@ class MatchEngine:
         else:
             self._defense_turn()
 
+    def _announce_moods(self) -> None:
+        """Say aloud when a side turns desperate, frustrated or confident."""
+        for line in self.mood_announcer.lines(self.state):
+            self._speak(line)
+            if "desespera" in line:
+                self.state.add_highlight(line)
+
+    def _warn_tired_on_bad_pitch(self) -> None:
+        """On a risky pitch, call out your most tired player every so often."""
+        st = self.state
+        pitch = st.pitch
+        if st.auto or st.muted or not pitch.is_risky:
+            return
+        every = (12 if pitch.key == "malo" else 20) * st.factor
+        if st.turn <= 0 or st.turn % every != 0:
+            return
+        tired = [
+            (st.fatigue.get(id(p), 0.0), p)
+            for p in st.xi[0]
+            if id(p) not in st.injured and st.fatigue.get(id(p), 0.0) >= TIRED_ON_BAD_PITCH
+        ]
+        if tired:
+            self._speak(tired_player_warning(pitch, max(tired, key=lambda item: item[0])[1].name))
+
     def _check_late_match_tension(self) -> None:
         if (
             self.state.final_stretch_announced
@@ -1369,12 +1452,15 @@ class MatchEngine:
         self._check_late_match_tension()
         self.commentary.late_match()
         self._update_rival_context_and_tension()
+        self._announce_moods()
+        self._warn_tired_on_bad_pitch()
         self.subs.check_injuries()
         self.subs.ai_waste_time()
         self.subs.ai_substitutions(1)
         self.subs.ai_substitutions(0)
         self.tactics.ai_adjust(1)
         self.tactics.ai_adjust(0)
+        self.booth.after_changes()
         if self.state.workload is not None:
             self.state.record_workload_turn()
         self.state.refresh_ratings()
@@ -1382,10 +1468,13 @@ class MatchEngine:
         self.state.drought_turns[self.state.possession] += 1
 
         aggr = self.state.aggression_level()
-        foul_cut = (0.06 + aggr * 0.04) / self.state.factor
+        rush = max(self.state.desperation(0), self.state.desperation(1))
+        foul_cut = (0.06 + aggr * 0.04 + rush * 0.03) / self.state.factor
         throw_cut = foul_cut + 0.09 / self.state.factor
         clash_cut = throw_cut + (0.04 + aggr * 0.035) / self.state.factor
-        slip_cut = clash_cut + (0.014 * self.state.weather.slide_foul_mod) / self.state.factor
+        slip_cut = clash_cut + (
+            0.014 * self.state.weather.slide_foul_mod * self.state.pitch.slip_mod
+        ) / self.state.factor
 
         roll = self.state.rng.random()
         if roll < foul_cut:
@@ -1406,6 +1495,14 @@ class MatchEngine:
         self.state.turn += 1
         self.state.decay_momentum()
         self.subs.apply_turn_fatigue()
+
+    def _captain_names(self) -> tuple[str | None, str | None]:
+        """Armband wearers of the two starting elevens (user first)."""
+        names: list[str | None] = []
+        for idx in (0, 1):
+            cap = pick_captain(self.state.xi[idx])
+            names.append(cap.name if cap else None)
+        return names[0], names[1]
 
     def _added_time(self, base: int = 45) -> int:
         """Raise the board at `base` (45 or 90) and play the added minutes for real."""
@@ -1454,7 +1551,7 @@ class MatchEngine:
                 "Sí, modificar mi alineación",
                 f"No, comenzar el {next_half}",
                 "Leer mi alineación en el campo",
-                "Táctica: esquema, posiciones, cobradores y mentalidad",
+                "Táctica: esquema, posiciones, cobradores, roles y mentalidad",
             ]
             if summary:
                 options.append("Repetir el resumen")
@@ -1489,16 +1586,24 @@ class MatchEngine:
         if ended_half == "primer tiempo":
             self.commentary.halftime()
             self.state.halftime_snapshot = self.state.snapshot()
-            summary = (
-                "Resumen del primer tiempo",
-                self.state.summary_lines(
-                    "Resumen del primer tiempo", self.state.halftime_snapshot
-                ),
+            half_lines = self.state.summary_lines(
+                "Resumen del primer tiempo", self.state.halftime_snapshot
             )
+            half_lines.append(
+                match_mvp_line(compute_player_values(self.state), live=True).replace(
+                    "hasta ahora", "en el primer tiempo"
+                )
+            )
+            if self.state.pitch.warning:
+                half_lines.append(self.state.pitch.warning)
+            summary = ("Resumen del primer tiempo", half_lines)
         if not self.state.auto:
             self.io.play_menu_music()
             if summary:
                 self.io.read_summary_stream(summary[0], summary[1])
+                if self._home_team_trails_by(2):
+                    request_phrase(self.io, self.state.muted, "local_pierde")
+                self.booth.halftime_analysis()
             prev_in_play = self.state.ball_in_play
             self.state.ball_in_play = False
             try:
@@ -1514,8 +1619,19 @@ class MatchEngine:
             finally:
                 self.state.ball_in_play = prev_in_play
             self.io.stop_music(800)
+            self.booth.after_changes(force=True)
         self._sfx("silbato")
         self._speak(f"Comienza el {next_half}.")
+        if ended_half == "primer tiempo":
+            self.booth.second_half()
+
+    def _home_team_trails_by(self, margin: int) -> bool:
+        """True when a known home team is losing by `margin` goals or more."""
+        ctx = self.commentary.context
+        if ctx is None or ctx.home_index is None:
+            return False
+        home = ctx.home_index
+        return self.state.goals[1 - home] - self.state.goals[home] >= margin
 
     def _announce_aggregate(self) -> None:
         agg = self.state.aggregate()
@@ -1565,6 +1681,7 @@ class MatchEngine:
             f"{self.state.title}. {self.state.team_name(0)} contra {self.state.team_name(1)}. "
             "Pulsa F1 para ver los atajos. Con X abres la táctica y con C pides un cambio al cuarto árbitro."
         )
+        self.booth.greeting()
         if not self.state.muted:
             self._speak(
                 f"Tu equipo sale con {self.state.scheme_label(0)}. "
@@ -1573,6 +1690,10 @@ class MatchEngine:
         if self.state.stadium:
             self._speak(f"Hoy se juega en {self.state.stadium}.")
         self._speak(self.state.weather.announcement)
+        self._speak(self.state.pitch.announcement)
+        if self.state.pitch.warning:
+            self._speak(self.state.pitch.warning)
+        self._speak(self.state.referee.announcement())
         if self.state.attendance:
             self._speak(self.state.attendance[0])
         self.commentary.introduction()
@@ -1625,9 +1746,11 @@ class MatchEngine:
                     kickoff_team=first_possession,
                     home_index=self.state.home_index,
                     is_final=is_final_phase(self.state.title),
+                    captains=self._captain_names(),
                 ),
             )
 
+        self.booth.pregame()
         self._sfx("silbato")
         self.commentary.kickoff()
         self.state.set_possession(first_possession, 1, lane=0, depth=KICKOFF)
@@ -1721,6 +1844,10 @@ class MatchEngine:
                 if self.state.first_leg is not None:
                     self._announce_aggregate()
                 self.commentary.full_time()
+                self._speak(match_mvp_line(compute_player_values(self.state)))
+                if self.state.goals == [0, 0] and not self.state.penalties:
+                    request_phrase(self.io, self.state.muted, "empate_cero")
+                self.booth.full_time()
         finally:
             self._cleanup()
 

@@ -1,0 +1,684 @@
+{
+  "gol": [
+    {
+      "archivo": "gol/gol_01.wav",
+      "voz": "relator",
+      "texto": "¡Gooooooool! ¡Gol, gol, gol, gol!"
+    },
+    {
+      "archivo": "gol/gol_02.wav",
+      "voz": "relator",
+      "texto": "¡Goooool! ¡Qué golazo, señoras y señores!"
+    },
+    {
+      "archivo": "gol/gol_03.wav",
+      "voz": "relator",
+      "texto": "¡Gooooool! ¡Se desata la locura en las tribunas!"
+    },
+    {
+      "archivo": "gol/gol_04.wav",
+      "voz": "relator",
+      "texto": "¡Gol! ¡Gol! ¡Gooooool! ¡No lo puedo creer!"
+    },
+    {
+      "archivo": "gol/gol_05.wav",
+      "voz": "relator",
+      "texto": "¡Goooooool! ¡Y explota el estadio!"
+    },
+    {
+      "archivo": "gol/gol_06.wav",
+      "voz": "relator",
+      "texto": "¡Gooool! ¡Qué manera de definir!"
+    },
+    {
+      "archivo": "gol/gol_07.wav",
+      "voz": "relator",
+      "texto": "¡Gol! ¡Gol! ¡Gol! ¡Grítenlo con todo el pecho!"
+    },
+    {
+      "archivo": "gol/gol_08.wav",
+      "voz": "relator",
+      "texto": "¡Gooooooooool! ¡Es de otro planeta!"
+    },
+    {
+      "archivo": "gol/gol_09.wav",
+      "voz": "relator",
+      "texto": "¡Gol! ¡Golazo! ¡Gooooool! ¡Y se paraliza el mundo!"
+    },
+    {
+      "archivo": "gol/gol_10.wav",
+      "voz": "relator",
+      "texto": "¡Gooool! ¡Aquí no hay nada que hacer para el portero!"
+    },
+    {
+      "archivo": "gol/gol_11.wav",
+      "voz": "relator",
+      "texto": "¡Goooooool! ¡Y el que no grita, no tiene corazón!"
+    },
+    {
+      "archivo": "gol/gol_12.wav",
+      "voz": "relator",
+      "texto": "¡Gooooool! ¡La red se infló como una vela!"
+    }
+  ],
+  "golazo": [
+    {
+      "archivo": "golazo/golazo_01.wav",
+      "voz": "relator",
+      "texto": "¡Qué golazo! ¡Merece verse mil veces!"
+    },
+    {
+      "archivo": "golazo/golazo_02.wav",
+      "voz": "relator",
+      "texto": "¡Pero qué golazo! ¡Con eso se paga la entrada!"
+    },
+    {
+      "archivo": "golazo/golazo_03.wav",
+      "voz": "relator",
+      "texto": "¡Golazo! ¡Una obra de arte!"
+    },
+    {
+      "archivo": "golazo/golazo_04.wav",
+      "voz": "relator",
+      "texto": "¡Goooool de otro mundo! ¡Qué barbaridad!"
+    },
+    {
+      "archivo": "golazo/golazo_05.wav",
+      "voz": "relator",
+      "texto": "¡Golazo, golazo, golazo! ¡Esto no se ve todos los días!"
+    }
+  ],
+  "gol_olimpico": [
+    {
+      "archivo": "gol_olimpico/gol_olimpico_01.wav",
+      "voz": "relator",
+      "texto": "¡Gol olímpico! ¡Directo desde la esquina a la red!"
+    },
+    {
+      "archivo": "gol_olimpico/gol_olimpico_02.wav",
+      "voz": "relator",
+      "texto": "¡Increíble! ¡Gol olímpico! ¡Nadie lo vio venir!"
+    }
+  ],
+  "gol_cabeza": [
+    {
+      "archivo": "gol_cabeza/gol_cabeza_01.wav",
+      "voz": "relator",
+      "texto": "¡Gol de cabeza! ¡Se elevó por encima de todos!"
+    },
+    {
+      "archivo": "gol_cabeza/gol_cabeza_02.wav",
+      "voz": "relator",
+      "texto": "¡Cabezazo y gol! ¡Qué salto, qué potencia!"
+    }
+  ],
+  "gol_chilena": [
+    {
+      "archivo": "gol_chilena/gol_chilena_01.wav",
+      "voz": "relator",
+      "texto": "¡Chilena! ¡Gol de chilena! ¡Esto es de museo!"
+    },
+    {
+      "archivo": "gol_chilena/gol_chilena_02.wav",
+      "voz": "relator",
+      "texto": "¡Qué acrobacia! ¡Gol de chilena, señores!"
+    }
+  ],
+  "gol_penal": [
+    {
+      "archivo": "gol_penal/gol_penal_01.wav",
+      "voz": "relator",
+      "texto": "¡Gol de penal! ¡Con frialdad y sin temblar!"
+    },
+    {
+      "archivo": "gol_penal/gol_penal_02.wav",
+      "voz": "relator",
+      "texto": "¡Lo cobra y lo convierte! ¡Gol desde los doce pasos!"
+    }
+  ],
+  "gol_tiro_libre": [
+    {
+      "archivo": "gol_tiro_libre/gol_tiro_libre_01.wav",
+      "voz": "relator",
+      "texto": "¡Tiro libre y gol! ¡Qué disparo, por encima de la barrera!"
+    },
+    {
+      "archivo": "gol_tiro_libre/gol_tiro_libre_02.wav",
+      "voz": "relator",
+      "texto": "¡Gol de tiro libre! ¡El portero ni lo vio pasar!"
+    }
+  ],
+  "autogol": [
+    {
+      "archivo": "autogol/autogol_01.wav",
+      "voz": "relator",
+      "texto": "¡Autogol! ¡Se lo metió en su propia casa!"
+    },
+    {
+      "archivo": "autogol/autogol_02.wav",
+      "voz": "relator",
+      "texto": "¡Gol en contra! ¡Qué desgracia, qué desgracia!"
+    },
+    {
+      "archivo": "autogol/autogol_03.wav",
+      "voz": "relator",
+      "texto": "¡Ay, no! ¡Qué mala fortuna! Se mete en su propio arco."
+    }
+  ],
+  "por_encima": [
+    {
+      "archivo": "por_encima/por_encima_01.wav",
+      "voz": "relator",
+      "texto": "Se va por encima del travesaño."
+    },
+    {
+      "archivo": "por_encima/por_encima_02.wav",
+      "voz": "relator",
+      "texto": "¡Uuuy! ¡Se va por encima!"
+    },
+    {
+      "archivo": "por_encima/por_encima_03.wav",
+      "voz": "relator",
+      "texto": "Remata y el balón se va muy por encima del arco."
+    },
+    {
+      "archivo": "por_encima/por_encima_04.wav",
+      "voz": "relator",
+      "texto": "¡Le pegó a las nubes! Se va por encima."
+    },
+    {
+      "archivo": "por_encima/por_encima_05.wav",
+      "voz": "relator",
+      "texto": "Se va alto, altísimo. Casi le pega a un avión."
+    },
+    {
+      "archivo": "por_encima/por_encima_06.wav",
+      "voz": "relator",
+      "texto": "El balón se va por encima, y el portero ni se despeinó."
+    },
+    {
+      "archivo": "por_encima/por_encima_07.wav",
+      "voz": "relator",
+      "texto": "¡Uy, qué cerca! Pero se va por encima del larguero."
+    }
+  ],
+  "desviado": [
+    {
+      "archivo": "desviado/desviado_01.wav",
+      "voz": "relator",
+      "texto": "Dispara y se va desviado, por un costado del arco."
+    },
+    {
+      "archivo": "desviado/desviado_02.wav",
+      "voz": "relator",
+      "texto": "Se va afuera, rozando el poste."
+    },
+    {
+      "archivo": "desviado/desviado_03.wav",
+      "voz": "relator",
+      "texto": "Tiro cruzado, y el balón sale por el fondo."
+    }
+  ],
+  "palo": [
+    {
+      "archivo": "palo/palo_01.wav",
+      "voz": "relator",
+      "texto": "¡Al poste! ¡Pega en el poste!"
+    },
+    {
+      "archivo": "palo/palo_02.wav",
+      "voz": "relator",
+      "texto": "¡El travesaño lo salva! ¡Pega en el travesaño!"
+    },
+    {
+      "archivo": "palo/palo_03.wav",
+      "voz": "relator",
+      "texto": "¡Qué cerca, qué cerca! ¡Madera!"
+    }
+  ],
+  "atajada": [
+    {
+      "archivo": "atajada/atajada_01.wav",
+      "voz": "relator",
+      "texto": "¡Atajadón del portero!"
+    },
+    {
+      "archivo": "atajada/atajada_02.wav",
+      "voz": "relator",
+      "texto": "¡Qué manos! El arquero la saca como puede."
+    },
+    {
+      "archivo": "atajada/atajada_03.wav",
+      "voz": "relator",
+      "texto": "El portero se estira y desvía a tiro de esquina."
+    },
+    {
+      "archivo": "atajada/atajada_04.wav",
+      "voz": "relator",
+      "texto": "¡Qué reflejos! El arquero le negó el gol."
+    },
+    {
+      "archivo": "atajada/atajada_05.wav",
+      "voz": "relator",
+      "texto": "El portero la agarra con seguridad."
+    }
+  ],
+  "super_pase": [
+    {
+      "archivo": "super_pase/super_pase_01.wav",
+      "voz": "relator",
+      "texto": "¡Súper pase! ¡Qué visión de juego!"
+    }
+  ],
+  "pase_filtrado": [
+    {
+      "archivo": "pase_filtrado/pase_filtrado_01.wav",
+      "voz": "relator",
+      "texto": "¡Pase filtrado! ¡Lo deja solo frente al portero!"
+    },
+    {
+      "archivo": "pase_filtrado/pase_filtrado_02.wav",
+      "voz": "relator",
+      "texto": "¡Pase milimétrico entre los defensas!"
+    }
+  ],
+  "tecnica_depurada": [
+    {
+      "archivo": "tecnica_depurada/tecnica_depurada_01.wav",
+      "voz": "relator",
+      "texto": "¡Técnica depurada! Qué manera de controlar el balón."
+    }
+  ],
+  "regate": [
+    {
+      "archivo": "regate/regate_01.wav",
+      "voz": "relator",
+      "texto": "¡Regate milagroso! ¡Los dejó parados!"
+    },
+    {
+      "archivo": "regate/regate_02.wav",
+      "voz": "relator",
+      "texto": "¡Qué regate, señores! ¡Dejó al defensa sentado!"
+    }
+  ],
+  "solo_frente_portero": [
+    {
+      "archivo": "solo_frente_portero/solo_frente_portero_01.wav",
+      "voz": "relator",
+      "texto": "¡Está solo frente al portero!"
+    },
+    {
+      "archivo": "solo_frente_portero/solo_frente_portero_02.wav",
+      "voz": "relator",
+      "texto": "¡Mano a mano con el arquero!"
+    }
+  ],
+  "recupera_balon": [
+    {
+      "archivo": "recupera_balon/recupera_balon_01.wav",
+      "voz": "relator",
+      "texto": "Recupera el balón."
+    },
+    {
+      "archivo": "recupera_balon/recupera_balon_02.wav",
+      "voz": "relator",
+      "texto": "Se queda con la pelota."
+    }
+  ],
+  "falta": [
+    {
+      "archivo": "falta/falta_01.wav",
+      "voz": "relator",
+      "texto": "Falta. El árbitro detiene el juego."
+    },
+    {
+      "archivo": "falta/falta_02.wav",
+      "voz": "relator",
+      "texto": "Se escucha el silbato. Es falta."
+    },
+    {
+      "archivo": "falta/falta_03.wav",
+      "voz": "relator",
+      "texto": "Fue una entrada fuerte. Falta clara."
+    }
+  ],
+  "mano": [
+    {
+      "archivo": "mano/mano_01.wav",
+      "voz": "relator",
+      "texto": "¡Mano! El árbitro sanciona la falta."
+    }
+  ],
+  "tarjeta_amarilla": [
+    {
+      "archivo": "tarjeta_amarilla/tarjeta_amarilla_01.wav",
+      "voz": "relator",
+      "texto": "Tarjeta amarilla para el jugador."
+    },
+    {
+      "archivo": "tarjeta_amarilla/tarjeta_amarilla_02.wav",
+      "voz": "relator",
+      "texto": "El árbitro saca la amarilla y anota el nombre."
+    }
+  ],
+  "tarjeta_roja": [
+    {
+      "archivo": "tarjeta_roja/tarjeta_roja_01.wav",
+      "voz": "relator",
+      "texto": "¡Tarjeta roja! Se va expulsado."
+    },
+    {
+      "archivo": "tarjeta_roja/tarjeta_roja_02.wav",
+      "voz": "relator",
+      "texto": "¡Expulsión! El equipo se queda con uno menos."
+    }
+  ],
+  "penal": [
+    {
+      "archivo": "penal/penal_01.wav",
+      "voz": "relator",
+      "texto": "¡Penal! ¡El árbitro señala el punto penal!"
+    },
+    {
+      "archivo": "penal/penal_02.wav",
+      "voz": "relator",
+      "texto": "¡Es penal! ¡Se arma la discusión!"
+    }
+  ],
+  "tiro_esquina": [
+    {
+      "archivo": "tiro_esquina/tiro_esquina_01.wav",
+      "voz": "relator",
+      "texto": "Tiro de esquina."
+    },
+    {
+      "archivo": "tiro_esquina/tiro_esquina_02.wav",
+      "voz": "relator",
+      "texto": "Se va al córner. Hay peligro en el área."
+    }
+  ],
+  "saque_banda": [
+    {
+      "archivo": "saque_banda/saque_banda_01.wav",
+      "voz": "relator",
+      "texto": "Saque de banda."
+    },
+    {
+      "archivo": "saque_banda/saque_banda_02.wav",
+      "voz": "relator",
+      "texto": "El balón sale por la banda. Saque lateral."
+    }
+  ],
+  "saque_meta": [
+    {
+      "archivo": "saque_meta/saque_meta_01.wav",
+      "voz": "relator",
+      "texto": "Saque de meta."
+    }
+  ],
+  "fuera_juego": [
+    {
+      "archivo": "fuera_juego/fuera_juego_01.wav",
+      "voz": "relator",
+      "texto": "Fuera de lugar. La bandera está arriba."
+    }
+  ],
+  "var": [
+    {
+      "archivo": "var/var_01.wav",
+      "voz": "relator",
+      "texto": "Atención, el árbitro va al monitor. Revisión del VAR."
+    },
+    {
+      "archivo": "var/var_02.wav",
+      "voz": "relator",
+      "texto": "El VAR está revisando la jugada."
+    }
+  ],
+  "hacer_tiempo": [
+    {
+      "archivo": "hacer_tiempo/hacer_tiempo_01.wav",
+      "voz": "relator",
+      "texto": "Qué casualidad: el jugador se tira al suelo justo ahora."
+    },
+    {
+      "archivo": "hacer_tiempo/hacer_tiempo_02.wav",
+      "voz": "relator",
+      "texto": "Se pierde tiempo. El árbitro lo va a tener en cuenta."
+    }
+  ],
+  "inicio_partido": [
+    {
+      "archivo": "inicio_partido/inicio_partido_01.wav",
+      "voz": "relator",
+      "texto": "Muy buenas tardes, amigos del fútbol. Comienza el partido."
+    },
+    {
+      "archivo": "inicio_partido/inicio_partido_02.wav",
+      "voz": "relator",
+      "texto": "¡Bienvenidos! Los equipos ya están en la cancha. Rueda el balón."
+    },
+    {
+      "archivo": "inicio_partido/inicio_partido_03.wav",
+      "voz": "relator",
+      "texto": "Se escucha el silbato y arranca el partido. ¡Que comience el espectáculo!"
+    }
+  ],
+  "medio_tiempo": [
+    {
+      "archivo": "medio_tiempo/medio_tiempo_01.wav",
+      "voz": "relator",
+      "texto": "Termina el primer tiempo. Vamos al descanso."
+    },
+    {
+      "archivo": "medio_tiempo/medio_tiempo_02.wav",
+      "voz": "relator",
+      "texto": "Silbato del árbitro. Se acaba la primera mitad."
+    }
+  ],
+  "segundo_tiempo": [
+    {
+      "archivo": "segundo_tiempo/segundo_tiempo_01.wav",
+      "voz": "relator",
+      "texto": "Comienza el segundo tiempo. ¡Todo por decidir!"
+    }
+  ],
+  "final_partido": [
+    {
+      "archivo": "final_partido/final_partido_01.wav",
+      "voz": "relator",
+      "texto": "¡Se acabó! Final del partido."
+    },
+    {
+      "archivo": "final_partido/final_partido_02.wav",
+      "voz": "relator",
+      "texto": "Pita el árbitro y termina el encuentro."
+    }
+  ],
+  "trofeo": [
+    {
+      "archivo": "trofeo/trofeo_01.wav",
+      "voz": "relator",
+      "texto": "¡Y levanta la copa! ¡Campeones!"
+    },
+    {
+      "archivo": "trofeo/trofeo_02.wav",
+      "voz": "relator",
+      "texto": "¡Entrega del trofeo! ¡Una noche para la historia!"
+    }
+  ],
+  "empate_cero": [
+    {
+      "archivo": "empate_cero/empate_cero_01.wav",
+      "voz": "relator",
+      "texto": "Y de este partido, el cero a cero: donitas para el café."
+    },
+    {
+      "archivo": "empate_cero/empate_cero_02.wav",
+      "voz": "relator",
+      "texto": "Cero a cero. Un partido ideal para hacer la siesta."
+    },
+    {
+      "archivo": "empate_cero/empate_cero_03.wav",
+      "voz": "relator",
+      "texto": "Ni un gol, ni una pena. Así de aburrido está esto."
+    }
+  ],
+  "arbitro_no_ve": [
+    {
+      "archivo": "arbitro_no_ve/arbitro_no_ve_01.wav",
+      "voz": "relator",
+      "texto": "El árbitro dice que no vio nada. Seguro estaba pensando en el asado de mañana."
+    },
+    {
+      "archivo": "arbitro_no_ve/arbitro_no_ve_02.wav",
+      "voz": "relator",
+      "texto": "Esa fue falta hasta para mi abuela, y el árbitro ni se inmutó."
+    },
+    {
+      "archivo": "arbitro_no_ve/arbitro_no_ve_03.wav",
+      "voz": "relator",
+      "texto": "El árbitro anda en otro partido, en otro estadio y en otro planeta."
+    }
+  ],
+  "local_pierde": [
+    {
+      "archivo": "local_pierde/local_pierde_01.wav",
+      "voz": "relator",
+      "texto": "En la tribuna ya empezaron a revisar los horarios del último autobús."
+    },
+    {
+      "archivo": "local_pierde/local_pierde_02.wav",
+      "voz": "relator",
+      "texto": "El equipo local pierde, y se oyen suspiros hasta en la última fila."
+    },
+    {
+      "archivo": "local_pierde/local_pierde_03.wav",
+      "voz": "relator",
+      "texto": "Si esto sigue así, el entrenador va a tener que explicar muchas cosas."
+    }
+  ],
+  "broma_jugador": [
+    {
+      "archivo": "broma_jugador/broma_jugador_01.wav",
+      "voz": "relator",
+      "texto": "Ese pase salió con destino desconocido."
+    },
+    {
+      "archivo": "broma_jugador/broma_jugador_02.wav",
+      "voz": "relator",
+      "texto": "Le llegó la pelota y se le olvidó cómo se usaba."
+    },
+    {
+      "archivo": "broma_jugador/broma_jugador_03.wav",
+      "voz": "relator",
+      "texto": "Controló el balón con tanto cariño que el balón se fue sin despedirse."
+    },
+    {
+      "archivo": "broma_jugador/broma_jugador_04.wav",
+      "voz": "relator",
+      "texto": "Ese disparo lo van a buscar todavía en el estacionamiento."
+    },
+    {
+      "archivo": "broma_jugador/broma_jugador_05.wav",
+      "voz": "relator",
+      "texto": "Un regate espectacular, pero se le olvidó que el partido era otro."
+    }
+  ],
+  "abucheo": [
+    {
+      "archivo": "abucheo/abucheo_01.wav",
+      "voz": "relator",
+      "texto": "Y los silbidos caen desde la tribuna."
+    }
+  ],
+  "aplauso": [
+    {
+      "archivo": "aplauso/aplauso_01.wav",
+      "voz": "relator",
+      "texto": "La afición se pone de pie para aplaudir."
+    }
+  ],
+  "analista_saludo": [
+    {
+      "archivo": "analista_saludo/analista_saludo_01.wav",
+      "voz": "analista",
+      "texto": "Gracias, compañero. Qué gusto estar con ustedes en esta transmisión."
+    },
+    {
+      "archivo": "analista_saludo/analista_saludo_02.wav",
+      "voz": "analista",
+      "texto": "Buenas tardes a todos. Hoy se viene un partido muy interesante."
+    }
+  ],
+  "analista_gol": [
+    {
+      "archivo": "analista_gol/analista_gol_01.wav",
+      "voz": "analista",
+      "texto": "Esa jugada fue muy bien trabajada desde la salida. Mereció el gol."
+    },
+    {
+      "archivo": "analista_gol/analista_gol_02.wav",
+      "voz": "analista",
+      "texto": "Fíjate cómo se movió el delantero para desmarcarse. Muy inteligente."
+    }
+  ],
+  "analista_medio_tiempo": [
+    {
+      "archivo": "analista_medio_tiempo/analista_medio_tiempo_01.wav",
+      "voz": "analista",
+      "texto": "El equipo debe ajustar la línea defensiva si no quiere sufrir en el segundo tiempo."
+    },
+    {
+      "archivo": "analista_medio_tiempo/analista_medio_tiempo_02.wav",
+      "voz": "analista",
+      "texto": "Veo mejor al equipo con el balón en el medio campo. Hay que mantener ese ritmo."
+    }
+  ],
+  "analista_cambios": [
+    {
+      "archivo": "analista_cambios/analista_cambios_01.wav",
+      "voz": "analista",
+      "texto": "Los cambios le dieron aire fresco al equipo. Ahora juega más ordenado."
+    },
+    {
+      "archivo": "analista_cambios/analista_cambios_02.wav",
+      "voz": "analista",
+      "texto": "El entrenador movió las piezas y cambió el planteamiento táctico. Veremos si funciona."
+    }
+  ],
+  "analista_clima": [
+    {
+      "archivo": "analista_clima/analista_clima_01.wav",
+      "voz": "analista",
+      "texto": "Con esta noche lluviosa el balón corre más rápido; hay que tener cuidado con los pases."
+    },
+    {
+      "archivo": "analista_clima/analista_clima_02.wav",
+      "voz": "analista",
+      "texto": "Con tanto viento, los tiros de larga distancia son muy difíciles de controlar."
+    },
+    {
+      "archivo": "analista_clima/analista_clima_03.wav",
+      "voz": "analista",
+      "texto": "El cielo despejado ayuda al espectáculo. Es un día perfecto para el fútbol."
+    }
+  ],
+  "analista_final": [
+    {
+      "archivo": "analista_final/analista_final_01.wav",
+      "voz": "analista",
+      "texto": "Un partido muy parejo. El equipo ganador aprovechó mejor sus oportunidades."
+    },
+    {
+      "archivo": "analista_final/analista_final_02.wav",
+      "voz": "analista",
+      "texto": "Hay que reconocer el esfuerzo de ambos equipos. Fue un buen encuentro."
+    },
+    {
+      "archivo": "analista_final/analista_final_03.wav",
+      "voz": "analista",
+      "texto": "Al final, la efectividad marcó la diferencia."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ from itertools import groupby
 import random
 from typing import Any
 
-from audiofutbol.domain.competitions.nations_league import NationsLeague
+from audiofutbol.domain.competitions.nations_league import NationsLeague, VenueLookup
 from audiofutbol.domain.competitions.scheduling import group_schedule_patterns
 from audiofutbol.domain.models import Team
 
@@ -274,6 +274,7 @@ class GroupCup(ClubTournament):
     TITLE = "Copa de clubes"
     LEAGUE_PHASE_LABEL = "la fase de grupos"
     NO_EXTRA_TIME = True
+    GROUP_ROUNDS = 6  # 4-team groups: 6 = home and away, 3 = one round-robin
     FINAL_VENUE = ("Estadio Centenario", "Montevideo")
     ROUND_NAMES = {
         32: "Dieciseisavos de final",
@@ -300,7 +301,7 @@ class GroupCup(ClubTournament):
             for team in self.teams:
                 grouped.setdefault(team.group or "A", []).append(team)
             self.groups = [grouped[k] for k in sorted(grouped)]
-            self.rounds_count = 6
+            self.rounds_count = self.GROUP_ROUNDS
             self.qualify_count = 2 * len(self.groups)
             self.schedule = self._build_group_schedule()
             self.steps = [("liga", k) for k in range(self.rounds_count)]
@@ -341,12 +342,13 @@ class GroupCup(ClubTournament):
 
     def _build_group_schedule(self) -> list[list[tuple[Team, Team]]]:
         assert self.groups is not None
-        rounds: list[list[tuple[Team, Team]]] = [[] for _ in range(6)]
+        rounds: list[list[tuple[Team, Team]]] = [[] for _ in range(self.GROUP_ROUNDS)]
         patterns = group_schedule_patterns()
         for grp in self.groups:
             sampled = random.sample(grp, 4)
             pat = random.choice(patterns)
-            for r_idx, pairs in enumerate(pat):
+            # The first three rounds of a pattern already are a full round-robin.
+            for r_idx, pairs in enumerate(pat[: self.GROUP_ROUNDS]):
                 rounds[r_idx].extend((sampled[h], sampled[v]) for h, v in pairs)
         return rounds
 
@@ -477,9 +479,67 @@ class CopaInteramericana(GroupCup):
 
 
 class CopaPersonalizada(GroupCup):
+    """Custom club cup: groups of four with ONE round-robin (3 matches) and an optional host.
+
+    `host` is {"pais": str, "estadios": [[stadium, city], ...], "final": [stadium, city]}: every
+    match is then played in the stadiums of that country (neutral for both clubs) and the
+    final in the chosen one. Without a host each match is played in the first club's stadium.
+    """
+
     KEY = "copa_personalizada"
     TITLE = "Copa personalizada"
+    GROUP_ROUNDS = 3
     FINAL_VENUE = ("Wembley Stadium", "Londres")
+
+    def __init__(
+        self,
+        data: dict[str, Any] | None,
+        teams_by_id: dict[str, Team],
+        user_team: Team,
+        _skip_init: bool = False,
+        host: dict[str, Any] | None = None,
+    ) -> None:
+        self.host: dict[str, Any] | None = self._clean_host(host)
+        super().__init__(data, teams_by_id, user_team, _skip_init)
+        if self.host and not _skip_init:
+            self.final_venue = (self.host["final"][0], self.host["final"][1])
+
+    @staticmethod
+    def _clean_host(host: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not host or not host.get("estadios"):
+            return None
+        stadiums = [[str(n), str(c)] for n, c in host["estadios"]]
+        final = host.get("final") or stadiums[0]
+        return {"pais": str(host.get("pais", "")), "estadios": stadiums, "final": [str(final[0]), str(final[1])]}
+
+    def _host_venue(self, step: int, idx: int) -> tuple[str, str] | None:
+        if not self.host:
+            return None
+        stadiums = self.host["estadios"]
+        name, city = stadiums[(idx + step * 2) % len(stadiums)]
+        return name, city
+
+    def venue(self, idx: int, venue_lookup: VenueLookup) -> tuple[str, str] | None:
+        if self.host and self.step_type() != "unico":
+            return self._host_venue(self.step_idx, idx)
+        return super().venue(idx, venue_lookup)
+
+    def _calendar_venue(
+        self, round_idx: int, pair_idx: int, home: Team, venue_lookup: VenueLookup
+    ) -> tuple[str, str] | None:
+        return self._host_venue(round_idx, pair_idx) or super()._calendar_venue(
+            round_idx, pair_idx, home, venue_lookup
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        data = super().to_dict()
+        if self.host:
+            data["sede"] = self.host
+        return data
+
+    def _restore_common(self, data: dict[str, Any], by_name: dict[str, Team]) -> None:
+        super()._restore_common(data, by_name)
+        self.host = self._clean_host(data.get("sede"))
 
 
 class LigaMX(ClubTournament):

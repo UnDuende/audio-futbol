@@ -13,6 +13,7 @@ from audiofutbol.domain.match.conditional_changes import ConditionalChange
 from audiofutbol.domain.match.engine import MatchEngine
 from audiofutbol.domain.models import MatchResult, format_result_text
 from audiofutbol.scenes.base import GameContext
+from audiofutbol.scenes.journal_scene import competition_label, record_match
 from audiofutbol.ui.widgets import map_quick_keys, map_shortcut_keys
 
 
@@ -24,6 +25,48 @@ class PygameMatchIO:
 
     def speak(self, text: str, interrupt: bool = False) -> None:
         self.ctx.speech.speak(text, interrupt=interrupt)
+
+    def speak_voice(self, role: str, text: str) -> None:
+        """Play a booth line with its Piper voice; fall back to the screen reader."""
+        ctx = self.ctx
+        label = f"{role}: {text}"
+        voices = ctx.voices
+        wav = None
+        skipped = False
+
+        def pump() -> bool:
+            """Keep the window alive while the line is prepared; Space or Escape skips it."""
+            nonlocal skipped
+            if ctx.window.wait_or_skip_action(30) is not None:
+                skipped = True
+            return skipped
+
+        if ctx.config.cabina and voices is not None and voices.available():
+            wav = voices.synthesize(role, text, pump=pump)
+        if skipped:
+            ctx.speech.record_only(label)
+            return
+        played = ctx.audio.play_voice(wav) if wav is not None else None
+        if played is None:
+            ctx.speech.speak(label)
+            return
+        ctx.speech.record_only(label)
+        channel, length_ms = played
+        remaining = length_ms + 250
+        while remaining > 0 and channel is not None:
+            step = min(120, remaining)
+            if self.ctx.window.wait_or_skip_action(step) is not None:
+                ctx.audio.stop_voice()  # Space or Escape skips this line
+                break
+            remaining -= step
+            if not ctx.audio.voice_busy():
+                break
+
+    def play_phrase(self, category: str) -> None:
+        """Play a pre-recorded narrator phrase when the library has one."""
+        phrases = self.ctx.phrases
+        if phrases is not None:
+            phrases.play(category)
 
     def play_sfx(
         self, event: str, pan: float | None = None, volume: float = 1.0
@@ -117,6 +160,10 @@ def _commentary_context(ctx: GameContext, tournament: Any, idx: int) -> Commenta
     stage = tournament.step_type()
     if stage == "unico" and getattr(tournament, "is_neutral", lambda: True)():
         return CommentaryContext(home_index=None, stadium=stadium, city=city)
+    if getattr(tournament, "host", None):  # hosted event: neutral ground for both clubs
+        return CommentaryContext(
+            home_index=None, stadium=stadium, city=city, for_points=stage == "liga"
+        )
 
     recent: list[int] = []
     for _, a, b, ga, gb, _ in reversed(tournament.history):
@@ -183,6 +230,7 @@ def run_tournament_match(
         ctx.audio.stop_music()
 
     result = engine.play()
+    record_match(ctx, engine.state, competition_label(tournament))
     ga, gb, pen = tournament.register_result(idx, tournament.user_team, result)
     ctx.window.update_status("")
     if not simulate:

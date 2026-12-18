@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from audiofutbol.domain.match.phrases import request_phrase
 from audiofutbol.domain.match.ports import MatchIO
 from audiofutbol.domain.match.state import MatchState
 from audiofutbol.domain.models import Player
@@ -32,6 +33,7 @@ class VarSystem:
 
     def _begin_review(self, subject: str) -> None:
         self._sfx("var")
+        request_phrase(self.io, self.state.muted, "var")
         self.state.lost_seconds += 75
         self._speak(
             f"¡Atención! El árbitro se lleva la mano al oído: el VAR revisa {subject}."

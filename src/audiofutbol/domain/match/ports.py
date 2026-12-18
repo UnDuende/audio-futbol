@@ -20,6 +20,7 @@ class MatchSettings:
     ceremonies_enabled: bool = False
     detailed_position: bool = False
     marker_callouts: bool = False
+    booth_enabled: bool = False
 
 
 class MatchIO(Protocol):
@@ -27,6 +28,12 @@ class MatchIO(Protocol):
 
     def speak(self, text: str, interrupt: bool = False) -> None:
         """Announce narration or shortcut information."""
+
+    def speak_voice(self, role: str, text: str) -> None:
+        """Play a booth line for `role` (Relator or Analista) and wait until it ends."""
+
+    def play_phrase(self, category: str) -> None:
+        """Play a pre-recorded narrator phrase of `category` if one exists."""
 
     def play_sfx(
         self, event: str, pan: float | None = None, volume: float = 1.0
@@ -104,11 +111,19 @@ class HeadlessMatchIO:
         self._formation_callback = formation_callback
         self.messages: list[str] = []
         self.sfx_events: list[str] = []
+        self.phrase_events: list[str] = []
         self.reader_calls: list[tuple[str, list[str]]] = []
         self.formation_calls: list[tuple[str, list[FormationRowView]]] = []
 
     def speak(self, text: str, interrupt: bool = False) -> None:
         self.messages.append(text)
+
+    def speak_voice(self, role: str, text: str) -> None:
+        """Booth line spoken by `role`; headless runs record it with the role label."""
+        self.messages.append(f"{role}: {text}")
+
+    def play_phrase(self, category: str) -> None:
+        self.phrase_events.append(category)
 
     def play_sfx(
         self, event: str, pan: float | None = None, volume: float = 1.0

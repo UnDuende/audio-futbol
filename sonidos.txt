@@ -29,12 +29,17 @@ casi = tribuna_gol_fallado
 
 # Tribuna y goles
 gol = tribuna_gol
-gol = tribuna_gol_euforia
+# Sonido eufórico: solo suena en los goles de tu equipo cuando juegas de local.
+gol_local = tribuna_gol_euforia
 ovacion = tribuna_aplausos_corto
 ovacion = tribuna_aplausos
 abucheo = tribuna_abucheo
 abucheo = tribuna_gol_fallado
-tribuna = tribuna_ambiente
+# Ambiente de tribuna: 12 minutos de estadio y hinchada, sin cortes al repetirse.
+tribuna = tribuna_ambiente_larga
+# Para alternar con otros, quita el # de las líneas siguientes (se elige uno al azar en cada partido).
+# tribuna = tribuna_canticos
+# tribuna = tribuna_ambiente
 
 # Tarjetas, VAR y cambios
 tarjeta = tarjeta_amarilla

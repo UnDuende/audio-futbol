@@ -75,6 +75,7 @@ SOUND_ALIASES: dict[str, list[str]] = {
 }
 
 SOUND_FALLBACKS: dict[str, str] = {
+    "gol_local": "gol",
     "silbato_descanso": "silbato",
     "silbato_final": "silbato",
     "falta": "silbato",
@@ -99,10 +100,14 @@ SOUND_FALLBACKS: dict[str, str] = {
 MASTER_SFX_HEADROOM = 0.40
 MASTER_MUSIC_HEADROOM = 0.34
 MASTER_CROWD_HEADROOM = 0.20
+MASTER_VOICE_HEADROOM = 0.45
 VOLUME_CURVE_EXPONENT = 2.2
 
 CROWD_EVENTS: frozenset[str] = frozenset({"tribuna"})
 REACTION_EVENTS: frozenset[str] = frozenset({"ovacion", "abucheo", "casi"})
+# Goal roars: "gol" is the regular one, "gol_local" the euphoric one for your goals at home.
+GOAL_EVENTS: frozenset[str] = frozenset({"gol", "gol_local"})
+EUPHORIC_MARKER = "eufor"
 # Long crowd/keeper reactions that must not mask the goal roar on rebounds.
 DUCK_ON_GOAL_EVENTS: frozenset[str] = frozenset({"parada", "poste", "casi", "ovacion", "abucheo"})
 GOAL_DUCK_FADE_MS = 220
@@ -183,6 +188,9 @@ class AudioEngine:
         self._cache: dict[Path, Any] = {}
         self._synth_cache: dict[tuple[Any, ...], Any] = {}
         self._crowd_channel: Any = None
+        self._voice_channel: Any = None
+        self._voice_sound: Any = None
+        self._phrase_channel: Any = None
         self._music_stream: io.BytesIO | None = None
         self._loudness: dict[Path, float] = {}
         self._duckable_channels: list[Any] = []
@@ -331,6 +339,27 @@ class AudioEngine:
             return self.candidates(SOUND_FALLBACKS[event])
         return matched
 
+    @staticmethod
+    def _is_euphoric(filepath: Path) -> bool:
+        return EUPHORIC_MARKER in normalize_text(filepath.stem)
+
+    def sfx_candidates(self, event: str) -> list[Path]:
+        """Files for `event`, keeping the euphoric goal roar for goals of your team at home only.
+
+        The regular "gol" never uses a file named "euforia"; "gol_local" prefers it. An explicit
+        `gol_local = file` line in sonidos.txt always wins, and when no euphoric file exists the
+        regular goal sounds are used so a goal is never silent.
+        """
+        if event == "gol":
+            paths = self.candidates("gol")
+            return [p for p in paths if not self._is_euphoric(p)] or paths
+        if event == "gol_local":
+            if "gol_local" in self.manual:
+                return self.manual["gol_local"]
+            paths = self.candidates("gol_local")
+            return [p for p in paths if self._is_euphoric(p)] or paths
+        return self.candidates(event)
+
     def _load_sound(self, filepath: Path) -> Any:
         if filepath not in self._cache:
             try:
@@ -350,10 +379,13 @@ class AudioEngine:
             raw = sound.get_raw()
             init = self._pygame.mixer.get_init()
             if isinstance(raw, (bytes, bytearray)) and isinstance(init, tuple) and init[1] == -16:
-                samples = array.array("h")
                 usable = len(raw) - (len(raw) % 2)
-                samples.frombytes(bytes(raw[:usable]))
-                if sys.byteorder != "little":
+                if sys.byteorder == "little":
+                    # A view instead of copies: ambiences of many minutes weigh over 100 MB.
+                    samples: Any = memoryview(raw)[:usable].cast("h")
+                else:
+                    samples = array.array("h")
+                    samples.frombytes(bytes(raw[:usable]))
                     samples.byteswap()
                 gain = loudness_gain_for_samples(samples)
         except Exception:
@@ -400,6 +432,7 @@ class AudioEngine:
         """
         self.config.dispositivo_audio = str(device or "").strip()
         music_was_playing = self.is_music_playing()
+        self.stop_voice()
         self.stop_crowd_ambience()
         self._duckable_channels = []
         self._cache.clear()
@@ -420,14 +453,14 @@ class AudioEngine:
         """Play a sound effect mapped to `event` with optional stereo pan (-1..1)."""
         if not self.ok or self._pygame is None:
             return None
-        paths = self.candidates(event)
+        paths = self.sfx_candidates(event)
         if not paths:
             return None
         filepath = random.choice(paths)
         sound = self._load_sound(filepath)
         if sound is None:
             return None
-        if event == "gol":
+        if event in GOAL_EVENTS:
             self._duck_for_goal()
         try:
             channel = sound.play(loops=-1 if loop else 0)
@@ -443,7 +476,7 @@ class AudioEngine:
                         master=self.config.vol_maestro,
                         headroom=MASTER_CROWD_HEADROOM,
                     )
-                elif event == "gol":
+                elif event in GOAL_EVENTS:
                     base_gain = perceptual_gain(
                         self.config.vol_efectos,
                         master=self.config.vol_maestro,
@@ -471,6 +504,98 @@ class AudioEngine:
             return channel
         except Exception:
             return None
+
+    def play_voice(self, wav: bytes) -> tuple[Any, int] | None:
+        """Play one spoken booth line (WAV bytes) and return (channel, length in ms).
+
+        Returns (None, 0) when the booth volume is zero (silent on purpose) and None
+        when the line could not be played, so the caller can fall back to the screen reader.
+        """
+        if not self.ok or self._pygame is None:
+            return None
+        gain = perceptual_gain(
+            self.config.vol_cabina,
+            master=self.config.vol_maestro,
+            headroom=MASTER_VOICE_HEADROOM,
+        )
+        if gain <= 0.0:
+            return None, 0
+        try:
+            self.stop_voice()
+            sound = self._pygame.mixer.Sound(file=io.BytesIO(wav))
+            channel = sound.play()
+            if channel is None:
+                return None
+            vol = max(0.0, min(1.0, gain))
+            channel.set_volume(vol, vol)
+            self._voice_sound = sound
+            self._voice_channel = channel
+            return channel, int(sound.get_length() * 1000)
+        except Exception:
+            return None
+
+    def voice_busy(self) -> bool:
+        """True while a booth line is still playing."""
+        try:
+            return self._voice_channel is not None and bool(self._voice_channel.get_busy())
+        except Exception:
+            return False
+
+    def stop_voice(self) -> None:
+        """Cut the booth line that is playing, if any."""
+        if self._voice_channel is not None:
+            try:
+                self._voice_channel.stop()
+            except Exception:
+                pass
+            self._voice_channel = None
+
+    def play_phrase_file(self, filepath: Path, interrupt: bool = False) -> bool:
+        """Play one pre-recorded narrator phrase on its own channel.
+
+        Uses the booth volume. With `interrupt` the phrase that is playing is cut;
+        otherwise the call is ignored while another phrase is still sounding.
+        Returns True when the phrase started.
+        """
+        if not self.ok or self._pygame is None:
+            return False
+        gain = perceptual_gain(
+            self.config.vol_cabina,
+            master=self.config.vol_maestro,
+            headroom=MASTER_VOICE_HEADROOM,
+        )
+        if gain <= 0.0:
+            return False
+        if self.phrase_busy():
+            if not interrupt:
+                return False
+            self.stop_phrase()
+        sound = self._load_sound(filepath)
+        if sound is None:
+            return False
+        try:
+            channel = sound.play()
+            if channel is None:
+                return False
+            vol = max(0.0, min(1.0, gain * self._loudness_gain(filepath, sound)))
+            channel.set_volume(vol, vol)
+            self._phrase_channel = channel
+            return True
+        except Exception:
+            return False
+
+    def phrase_busy(self) -> bool:
+        """True while a pre-recorded phrase is still playing."""
+        return self._phrase_channel is not None and _channel_busy(self._phrase_channel)
+
+    def stop_phrase(self) -> None:
+        """Cut the pre-recorded phrase that is playing, if any."""
+        if self._phrase_channel is not None:
+            try:
+                self._phrase_channel.stop()
+            except Exception:
+                pass
+            self._phrase_channel = None
 
     def start_crowd_ambience(self, attendance_factor: float = 1.0) -> None:
         self.stop_crowd_ambience()

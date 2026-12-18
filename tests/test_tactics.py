@@ -141,7 +141,8 @@ def test_assists_counted_and_serialized() -> None:
 def test_interactive_match_with_prematch_and_live_tactics() -> None:
     a = create_generic_team("México", 80)
     b = create_generic_team("Colombia", 80)
-    io = HeadlessMatchIO(rng=random.Random(5))
+    # The headless IO picks menu options at random, so this seed depends on the menu sizes.
+    io = HeadlessMatchIO(rng=random.Random(2))
     engine = MatchEngine(
         a,
         b,

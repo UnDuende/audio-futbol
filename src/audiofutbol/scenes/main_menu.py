@@ -1,4 +1,4 @@
-"""Main menu scene (New Game, Saved Games, Options, Exit)."""
+"""Main menu scene (New Game, Saved Games, Create, Match Journal, Options, Exit)."""
 
 from __future__ import annotations
 
@@ -10,12 +10,14 @@ from audiofutbol.scenes.career_hub import (
     continue_brazil_career, continue_world_career, start_world_career,
 )
 from audiofutbol.scenes.creation import run_creation_menu
-from audiofutbol.scenes.friendly import run_friendly_match
+from audiofutbol.scenes.friendly import run_club_friendly_match, run_friendly_match
+from audiofutbol.scenes.journal_scene import run_match_journal
 from audiofutbol.scenes.league_hub import (
     continue_saved_league,
     start_custom_cup,
     start_new_club_competition,
     start_new_nations_league,
+    start_new_qualifier,
 )
 from audiofutbol.scenes.options import run_options_menu
 from audiofutbol.scenes.updater_scene import check_updates_on_startup_if_ready
@@ -51,6 +53,7 @@ class MainMenuScene:
             ("Modo carrera", lambda: start_world_career(ctx)),
             ("Mundial", lambda: start_new_world_cup(ctx)),
             ("Copa América", lambda: start_new_copa_america(ctx)),
+            ("Eliminatoria Latinoamericana al Mundial", lambda: start_new_qualifier(ctx)),
             ("Liga de Naciones", lambda: start_new_nations_league(ctx)),
             ("Liga de Campeones", lambda: start_new_club_competition(ctx, "champions")),
             ("Copa Libertadores", lambda: start_new_club_competition(ctx, "libertadores")),
@@ -68,6 +71,7 @@ class MainMenuScene:
             )),
             ("Copa de clubes personalizada", lambda: start_custom_cup(ctx)),
             ("Partido amistoso", lambda: run_friendly_match(ctx)),
+            ("Amistoso de clubes", lambda: run_club_friendly_match(ctx)),
         ]
 
         while True:
@@ -75,9 +79,12 @@ class MainMenuScene:
                 ctx.audio.play_menu_music()
             choice = ctx.ui.menu(
                 "Menú principal",
-                ["Nuevo juego", "Partidas guardadas", "Crear", "Opciones", "Salir"],
+                [
+                    "Nuevo juego", "Partidas guardadas", "Crear",
+                    "Bitácora de partidos", "Opciones", "Salir",
+                ],
             )
-            if choice is None or choice == 4:
+            if choice is None or choice == 5:
                 ctx.ui.speak("Hasta luego.", interrupt=True)
                 ctx.window.pause(600)
                 return None
@@ -114,4 +121,6 @@ class MainMenuScene:
             elif choice == 2:
                 run_creation_menu(ctx)
             elif choice == 3:
+                run_match_journal(ctx)
+            elif choice == 4:
                 run_options_menu(ctx)

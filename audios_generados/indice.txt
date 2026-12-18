@@ -1,0 +1,209 @@
+[gol]
+gol/gol_01.wav (relator): ¡Gooooooool! ¡Gol, gol, gol, gol!
+gol/gol_02.wav (relator): ¡Goooool! ¡Qué golazo, señoras y señores!
+gol/gol_03.wav (relator): ¡Gooooool! ¡Se desata la locura en las tribunas!
+gol/gol_04.wav (relator): ¡Gol! ¡Gol! ¡Gooooool! ¡No lo puedo creer!
+gol/gol_05.wav (relator): ¡Goooooool! ¡Y explota el estadio!
+gol/gol_06.wav (relator): ¡Gooool! ¡Qué manera de definir!
+gol/gol_07.wav (relator): ¡Gol! ¡Gol! ¡Gol! ¡Grítenlo con todo el pecho!
+gol/gol_08.wav (relator): ¡Gooooooooool! ¡Es de otro planeta!
+gol/gol_09.wav (relator): ¡Gol! ¡Golazo! ¡Gooooool! ¡Y se paraliza el mundo!
+gol/gol_10.wav (relator): ¡Gooool! ¡Aquí no hay nada que hacer para el portero!
+gol/gol_11.wav (relator): ¡Goooooool! ¡Y el que no grita, no tiene corazón!
+gol/gol_12.wav (relator): ¡Gooooool! ¡La red se infló como una vela!
+
+[golazo]
+golazo/golazo_01.wav (relator): ¡Qué golazo! ¡Merece verse mil veces!
+golazo/golazo_02.wav (relator): ¡Pero qué golazo! ¡Con eso se paga la entrada!
+golazo/golazo_03.wav (relator): ¡Golazo! ¡Una obra de arte!
+golazo/golazo_04.wav (relator): ¡Goooool de otro mundo! ¡Qué barbaridad!
+golazo/golazo_05.wav (relator): ¡Golazo, golazo, golazo! ¡Esto no se ve todos los días!
+
+[gol_olimpico]
+gol_olimpico/gol_olimpico_01.wav (relator): ¡Gol olímpico! ¡Directo desde la esquina a la red!
+gol_olimpico/gol_olimpico_02.wav (relator): ¡Increíble! ¡Gol olímpico! ¡Nadie lo vio venir!
+
+[gol_cabeza]
+gol_cabeza/gol_cabeza_01.wav (relator): ¡Gol de cabeza! ¡Se elevó por encima de todos!
+gol_cabeza/gol_cabeza_02.wav (relator): ¡Cabezazo y gol! ¡Qué salto, qué potencia!
+
+[gol_chilena]
+gol_chilena/gol_chilena_01.wav (relator): ¡Chilena! ¡Gol de chilena! ¡Esto es de museo!
+gol_chilena/gol_chilena_02.wav (relator): ¡Qué acrobacia! ¡Gol de chilena, señores!
+
+[gol_penal]
+gol_penal/gol_penal_01.wav (relator): ¡Gol de penal! ¡Con frialdad y sin temblar!
+gol_penal/gol_penal_02.wav (relator): ¡Lo cobra y lo convierte! ¡Gol desde los doce pasos!
+
+[gol_tiro_libre]
+gol_tiro_libre/gol_tiro_libre_01.wav (relator): ¡Tiro libre y gol! ¡Qué disparo, por encima de la barrera!
+gol_tiro_libre/gol_tiro_libre_02.wav (relator): ¡Gol de tiro libre! ¡El portero ni lo vio pasar!
+
+[autogol]
+autogol/autogol_01.wav (relator): ¡Autogol! ¡Se lo metió en su propia casa!
+autogol/autogol_02.wav (relator): ¡Gol en contra! ¡Qué desgracia, qué desgracia!
+autogol/autogol_03.wav (relator): ¡Ay, no! ¡Qué mala fortuna! Se mete en su propio arco.
+
+[por_encima]
+por_encima/por_encima_01.wav (relator): Se va por encima del travesaño.
+por_encima/por_encima_02.wav (relator): ¡Uuuy! ¡Se va por encima!
+por_encima/por_encima_03.wav (relator): Remata y el balón se va muy por encima del arco.
+por_encima/por_encima_04.wav (relator): ¡Le pegó a las nubes! Se va por encima.
+por_encima/por_encima_05.wav (relator): Se va alto, altísimo. Casi le pega a un avión.
+por_encima/por_encima_06.wav (relator): El balón se va por encima, y el portero ni se despeinó.
+por_encima/por_encima_07.wav (relator): ¡Uy, qué cerca! Pero se va por encima del larguero.
+
+[desviado]
+desviado/desviado_01.wav (relator): Dispara y se va desviado, por un costado del arco.
+desviado/desviado_02.wav (relator): Se va afuera, rozando el poste.
+desviado/desviado_03.wav (relator): Tiro cruzado, y el balón sale por el fondo.
+
+[palo]
+palo/palo_01.wav (relator): ¡Al poste! ¡Pega en el poste!
+palo/palo_02.wav (relator): ¡El travesaño lo salva! ¡Pega en el travesaño!
+palo/palo_03.wav (relator): ¡Qué cerca, qué cerca! ¡Madera!
+
+[atajada]
+atajada/atajada_01.wav (relator): ¡Atajadón del portero!
+atajada/atajada_02.wav (relator): ¡Qué manos! El arquero la saca como puede.
+atajada/atajada_03.wav (relator): El portero se estira y desvía a tiro de esquina.
+atajada/atajada_04.wav (relator): ¡Qué reflejos! El arquero le negó el gol.
+atajada/atajada_05.wav (relator): El portero la agarra con seguridad.
+
+[super_pase]
+super_pase/super_pase_01.wav (relator): ¡Súper pase! ¡Qué visión de juego!
+
+[pase_filtrado]
+pase_filtrado/pase_filtrado_01.wav (relator): ¡Pase filtrado! ¡Lo deja solo frente al portero!
+pase_filtrado/pase_filtrado_02.wav (relator): ¡Pase milimétrico entre los defensas!
+
+[tecnica_depurada]
+tecnica_depurada/tecnica_depurada_01.wav (relator): ¡Técnica depurada! Qué manera de controlar el balón.
+
+[regate]
+regate/regate_01.wav (relator): ¡Regate milagroso! ¡Los dejó parados!
+regate/regate_02.wav (relator): ¡Qué regate, señores! ¡Dejó al defensa sentado!
+
+[solo_frente_portero]
+solo_frente_portero/solo_frente_portero_01.wav (relator): ¡Está solo frente al portero!
+solo_frente_portero/solo_frente_portero_02.wav (relator): ¡Mano a mano con el arquero!
+
+[recupera_balon]
+recupera_balon/recupera_balon_01.wav (relator): Recupera el balón.
+recupera_balon/recupera_balon_02.wav (relator): Se queda con la pelota.
+
+[falta]
+falta/falta_01.wav (relator): Falta. El árbitro detiene el juego.
+falta/falta_02.wav (relator): Se escucha el silbato. Es falta.
+falta/falta_03.wav (relator): Fue una entrada fuerte. Falta clara.
+
+[mano]
+mano/mano_01.wav (relator): ¡Mano! El árbitro sanciona la falta.
+
+[tarjeta_amarilla]
+tarjeta_amarilla/tarjeta_amarilla_01.wav (relator): Tarjeta amarilla para el jugador.
+tarjeta_amarilla/tarjeta_amarilla_02.wav (relator): El árbitro saca la amarilla y anota el nombre.
+
+[tarjeta_roja]
+tarjeta_roja/tarjeta_roja_01.wav (relator): ¡Tarjeta roja! Se va expulsado.
+tarjeta_roja/tarjeta_roja_02.wav (relator): ¡Expulsión! El equipo se queda con uno menos.
+
+[penal]
+penal/penal_01.wav (relator): ¡Penal! ¡El árbitro señala el punto penal!
+penal/penal_02.wav (relator): ¡Es penal! ¡Se arma la discusión!
+
+[tiro_esquina]
+tiro_esquina/tiro_esquina_01.wav (relator): Tiro de esquina.
+tiro_esquina/tiro_esquina_02.wav (relator): Se va al córner. Hay peligro en el área.
+
+[saque_banda]
+saque_banda/saque_banda_01.wav (relator): Saque de banda.
+saque_banda/saque_banda_02.wav (relator): El balón sale por la banda. Saque lateral.
+
+[saque_meta]
+saque_meta/saque_meta_01.wav (relator): Saque de meta.
+
+[fuera_juego]
+fuera_juego/fuera_juego_01.wav (relator): Fuera de lugar. La bandera está arriba.
+
+[var]
+var/var_01.wav (relator): Atención, el árbitro va al monitor. Revisión del VAR.
+var/var_02.wav (relator): El VAR está revisando la jugada.
+
+[hacer_tiempo]
+hacer_tiempo/hacer_tiempo_01.wav (relator): Qué casualidad: el jugador se tira al suelo justo ahora.
+hacer_tiempo/hacer_tiempo_02.wav (relator): Se pierde tiempo. El árbitro lo va a tener en cuenta.
+
+[inicio_partido]
+inicio_partido/inicio_partido_01.wav (relator): Muy buenas tardes, amigos del fútbol. Comienza el partido.
+inicio_partido/inicio_partido_02.wav (relator): ¡Bienvenidos! Los equipos ya están en la cancha. Rueda el balón.
+inicio_partido/inicio_partido_03.wav (relator): Se escucha el silbato y arranca el partido. ¡Que comience el espectáculo!
+
+[medio_tiempo]
+medio_tiempo/medio_tiempo_01.wav (relator): Termina el primer tiempo. Vamos al descanso.
+medio_tiempo/medio_tiempo_02.wav (relator): Silbato del árbitro. Se acaba la primera mitad.
+
+[segundo_tiempo]
+segundo_tiempo/segundo_tiempo_01.wav (relator): Comienza el segundo tiempo. ¡Todo por decidir!
+
+[final_partido]
+final_partido/final_partido_01.wav (relator): ¡Se acabó! Final del partido.
+final_partido/final_partido_02.wav (relator): Pita el árbitro y termina el encuentro.
+
+[trofeo]
+trofeo/trofeo_01.wav (relator): ¡Y levanta la copa! ¡Campeones!
+trofeo/trofeo_02.wav (relator): ¡Entrega del trofeo! ¡Una noche para la historia!
+
+[empate_cero]
+empate_cero/empate_cero_01.wav (relator): Y de este partido, el cero a cero: donitas para el café.
+empate_cero/empate_cero_02.wav (relator): Cero a cero. Un partido ideal para hacer la siesta.
+empate_cero/empate_cero_03.wav (relator): Ni un gol, ni una pena. Así de aburrido está esto.
+
+[arbitro_no_ve]
+arbitro_no_ve/arbitro_no_ve_01.wav (relator): El árbitro dice que no vio nada. Seguro estaba pensando en el asado de mañana.
+arbitro_no_ve/arbitro_no_ve_02.wav (relator): Esa fue falta hasta para mi abuela, y el árbitro ni se inmutó.
+arbitro_no_ve/arbitro_no_ve_03.wav (relator): El árbitro anda en otro partido, en otro estadio y en otro planeta.
+
+[local_pierde]
+local_pierde/local_pierde_01.wav (relator): En la tribuna ya empezaron a revisar los horarios del último autobús.
+local_pierde/local_pierde_02.wav (relator): El equipo local pierde, y se oyen suspiros hasta en la última fila.
+local_pierde/local_pierde_03.wav (relator): Si esto sigue así, el entrenador va a tener que explicar muchas cosas.
+
+[broma_jugador]
+broma_jugador/broma_jugador_01.wav (relator): Ese pase salió con destino desconocido.
+broma_jugador/broma_jugador_02.wav (relator): Le llegó la pelota y se le olvidó cómo se usaba.
+broma_jugador/broma_jugador_03.wav (relator): Controló el balón con tanto cariño que el balón se fue sin despedirse.
+broma_jugador/broma_jugador_04.wav (relator): Ese disparo lo van a buscar todavía en el estacionamiento.
+broma_jugador/broma_jugador_05.wav (relator): Un regate espectacular, pero se le olvidó que el partido era otro.
+
+[abucheo]
+abucheo/abucheo_01.wav (relator): Y los silbidos caen desde la tribuna.
+
+[aplauso]
+aplauso/aplauso_01.wav (relator): La afición se pone de pie para aplaudir.
+
+[analista_saludo]
+analista_saludo/analista_saludo_01.wav (analista): Gracias, compañero. Qué gusto estar con ustedes en esta transmisión.
+analista_saludo/analista_saludo_02.wav (analista): Buenas tardes a todos. Hoy se viene un partido muy interesante.
+
+[analista_gol]
+analista_gol/analista_gol_01.wav (analista): Esa jugada fue muy bien trabajada desde la salida. Mereció el gol.
+analista_gol/analista_gol_02.wav (analista): Fíjate cómo se movió el delantero para desmarcarse. Muy inteligente.
+
+[analista_medio_tiempo]
+analista_medio_tiempo/analista_medio_tiempo_01.wav (analista): El equipo debe ajustar la línea defensiva si no quiere sufrir en el segundo tiempo.
+analista_medio_tiempo/analista_medio_tiempo_02.wav (analista): Veo mejor al equipo con el balón en el medio campo. Hay que mantener ese ritmo.
+
+[analista_cambios]
+analista_cambios/analista_cambios_01.wav (analista): Los cambios le dieron aire fresco al equipo. Ahora juega más ordenado.
+analista_cambios/analista_cambios_02.wav (analista): El entrenador movió las piezas y cambió el planteamiento táctico. Veremos si funciona.
+
+[analista_clima]
+analista_clima/analista_clima_01.wav (analista): Con esta noche lluviosa el balón corre más rápido; hay que tener cuidado con los pases.
+analista_clima/analista_clima_02.wav (analista): Con tanto viento, los tiros de larga distancia son muy difíciles de controlar.
+analista_clima/analista_clima_03.wav (analista): El cielo despejado ayuda al espectáculo. Es un día perfecto para el fútbol.
+
+[analista_final]
+analista_final/analista_final_01.wav (analista): Un partido muy parejo. El equipo ganador aprovechó mejor sus oportunidades.
+analista_final/analista_final_02.wav (analista): Hay que reconocer el esfuerzo de ambos equipos. Fue un buen encuentro.
+analista_final/analista_final_03.wav (analista): Al final, la efectividad marcó la diferencia.

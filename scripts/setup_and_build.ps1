@@ -56,6 +56,17 @@ try {
     & $pythonExe -m pip install -e ".[dev]"
     if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed." }
 
+    Write-Host "==> Instalando Piper (voces del relator y del analista)..."
+    $voicesOk = $false
+    & $pythonExe -m pip install "piper-tts>=1.8.0"
+    if ($LASTEXITCODE -eq 0) {
+        & $pythonExe -c "import piper, onnxruntime"
+        if ($LASTEXITCODE -eq 0) { $voicesOk = $true }
+    }
+    if (-not $voicesOk) {
+        Write-Warning "No se pudo instalar Piper. El juego se compilara sin las voces propias y el relator y el analista se leeran con tu lector de pantalla."
+    }
+
     if (-not $SkipTests) {
         Write-Host "==> Running automated test suite..."
         & $pythonExe -m pytest -q
@@ -77,6 +88,7 @@ try {
     Write-Host "Build succeeded!"
     Write-Host "  Portable folder: $(Join-Path $RepoRoot 'AudioFutbol_Portable')"
     Write-Host "  Portable archive: $(Join-Path $RepoRoot 'AudioFutbol_Portable.zip')"
+    if ($voicesOk) { Write-Host "  Voces de Piper: incluidas" } else { Write-Host "  Voces de Piper: NO incluidas" }
 }
 finally {
     Pop-Location

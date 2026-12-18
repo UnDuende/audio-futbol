@@ -1,0 +1,33 @@
+CAMBIOS: capitanes, Eliminatoria Latinoamericana y sede de la Copa América
+
+1. Capitanes
+- El juego elige un capitán por equipo de forma fija (no aleatoria): entre los 6 mejor calificados del once inicial, el de mayor experiencia (el más veterano).
+- Ceremonia del volado: antes del sorteo, el juego dice quién es el capitán de cada equipo.
+- Finales: además, al formarse los equipos con el himno, el juego anuncia a los dos capitanes con el brazalete.
+- Entrega del trofeo: dice el nombre del capitán del campeón que levanta la copa y el del subcampeón que recibe la medalla.
+- Si no se conoce a ningún capitán, el texto de antes se conserva igual.
+
+2. Eliminatoria Latinoamericana al Mundial (Nuevo juego, justo antes de Liga de Naciones)
+- 16 selecciones de América: las 10 de Conmebol más México, Estados Unidos, Canadá, Panamá, Costa Rica y Jamaica.
+- Todos contra todos a ida y vuelta: 30 jornadas, con tabla de local y visitante.
+- Los 8 primeros clasifican al Mundial.
+- El noveno juega un repechaje intercontinental contra Jordania a ida y vuelta (la ida en Jordania y la vuelta en casa del noveno), con tiempo extra y penales si el global queda igualado.
+- Jordania no aparece en la tabla: solo juega el repechaje.
+- Al terminar, el juego dice si tu selección clasifica y lee quiénes clasificaron y quiénes quedaron fuera. No hay ceremonia de trofeo.
+- Tiene su propia partida guardada.
+
+3. Sede de la Copa América
+- Al empezar una Copa América, después de elegir tu selección, eliges la sede: México, Brasil o Argentina (o sin sede).
+- Eliges el estadio de la final entre los estadios de ese país; los demás partidos se reparten entre sus estadios y el juego dice estadio, ciudad y país.
+- La sede se guarda y se recupera con la partida guardada.
+- Archivos: domain/competitions/copa_america.py, scenes/world_cup_hub.py, tests/test_copa_america_host.py
+
+Archivos nuevos o modificados:
+- src/audiofutbol/domain/models.py (pick_captain, Team.captain)
+- src/audiofutbol/domain/match/ceremonies.py, engine.py
+- src/audiofutbol/scenes/ceremony.py, league_hub.py, world_cup_hub.py, main_menu.py
+- src/audiofutbol/domain/competitions/eliminatoria.py (nuevo), factory.py
+- src/audiofutbol/ui/rules_text.py
+- tests/test_ceremonies.py, tests/test_eliminatoria.py (nuevo)
+
+Pruebas: 336 pasan. Fallan 7 que ya fallaban porque el zip no trae los audios grabados (frases y sonidos).

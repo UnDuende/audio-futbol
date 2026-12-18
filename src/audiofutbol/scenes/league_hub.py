@@ -2,16 +2,26 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
+from audiofutbol.data.club_pool import fresh_copy
 from audiofutbol.data.competition_loader import LIBERTADORES_SOUTH, load_registered_club_field
 from audiofutbol.domain.competitions.club_tournaments import CopaPersonalizada
+from audiofutbol.domain.competitions.copa_america import official_field
+from audiofutbol.domain.competitions.eliminatoria import (
+    FIELD_SIZE,
+    PLAYOFF_RIVAL_NAME,
+    EliminatoriaAmerica,
+    find_playoff_rival,
+)
 from audiofutbol.domain.competitions.nations_league import NationsLeague
 from audiofutbol.domain.models import Team
 from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.ceremony import run_trophy_ceremony
 from audiofutbol.scenes.creation_preview import simulate_preview
 from audiofutbol.scenes.customize import (
+    choose_cup_host,
     choose_national_field,
     choose_size,
     customize_slots,
@@ -22,8 +32,36 @@ from audiofutbol.scenes.match_scene import run_tournament_match
 from audiofutbol.ui.widgets import squad_lines
 
 
+def _captain_name(team: Team) -> str | None:
+    captain = team.captain()
+    return captain.name if captain else None
+
+
+def _finish_qualifier(ctx: GameContext, tournament: Any, *, preview: bool = False) -> None:
+    """Closing flow for qualifiers: who goes to the World Cup, with no trophy ceremony."""
+    if tournament.world_cup_qualified() and tournament.user_team in tournament.world_cup_qualified():
+        ctx.audio.play_theme("musica_fanfarria", volume=0.8)
+        ctx.audio.play_sfx("ovacion")
+    else:
+        ctx.audio.play_menu_music()
+    ctx.ui.speak(f"Terminó la {tournament.TITLE}. " + tournament.user_outcome_text())
+    lines = tournament.final_summary_lines()
+    for line in lines:
+        ctx.ui.speak(line)
+    if not preview:
+        ctx.saves.delete(tournament.KEY)
+    ctx.ui.reader(
+        f"Resumen final de la {tournament.TITLE}",
+        [f"Primer lugar de la tabla: {tournament.champion.name}"] + lines + tournament.top_scorers(10),
+    )
+    ctx.audio.play_menu_music()
+
+
 def _finish_league(ctx: GameContext, tournament: NationsLeague, *, preview: bool = False) -> None:
     assert tournament.champion is not None
+    if not getattr(tournament, "HAS_TROPHY", True):
+        _finish_qualifier(ctx, tournament, preview=preview)
+        return
     assert tournament.runner_up is not None
     if tournament.champion is tournament.user_team:
         ctx.audio.play_theme("musica_fanfarria", volume=0.8)
@@ -52,6 +90,8 @@ def _finish_league(ctx: GameContext, tournament: NationsLeague, *, preview: bool
             champion=tournament.champion.name,
             runner_up=tournament.runner_up.name,
             user_name=tournament.user_team.name,
+            champion_captain=_captain_name(tournament.champion),
+            runner_up_captain=_captain_name(tournament.runner_up),
         )
     outcomes = tournament.final_summary_lines()
     for line in outcomes:
@@ -282,6 +322,42 @@ def start_new_nations_league(ctx: GameContext) -> None:
     run_league_hub(ctx, league)
 
 
+def start_new_qualifier(ctx: GameContext) -> None:
+    """Latin American World Cup qualifier: 16 teams, home and away, with an intercontinental playoff."""
+    pool = ctx.national_teams + ctx.extra_national_teams
+    teams, missing = official_field(pool)
+    if len(teams) < FIELD_SIZE:
+        ctx.ui.speak("No hay suficientes selecciones cargadas para la eliminatoria.")
+        return
+    rival = find_playoff_rival(pool)
+    if rival is None:
+        ctx.ui.speak(f"No se encontró a {PLAYOFF_RIVAL_NAME} en tus selecciones, necesaria para el repechaje.")
+        return
+    if missing:
+        ctx.ui.speak(
+            "No se encontraron estas selecciones y se reemplazaron por otras: " + ", ".join(missing) + "."
+        )
+    copies = [fresh_copy(t) for t in teams]
+    user_team = ctx.ui.choose_team("Elige tu selección. Eliminatoria Latinoamericana", copies)
+    if user_team is None:
+        return
+    random.shuffle(copies)
+    teams_by_id: dict[str, Team] = {}
+    for team in copies:
+        team.group = None
+        teams_by_id[team.name] = team
+    ctx.audio.play_sfx("sorteo")
+    qualifier = EliminatoriaAmerica(None, teams_by_id, user_team, playoff_rival=fresh_copy(rival))
+    ctx.ui.speak(
+        f"Eliminatoria Latinoamericana con {len(copies)} selecciones de América. Son "
+        f"{qualifier.rounds_count} jornadas de todos contra todos, a ida y vuelta. Los 8 primeros "
+        f"clasifican al Mundial y el noveno juega un repechaje intercontinental contra "
+        f"{rival.name}, también a ida y vuelta."
+    )
+    _announce_first_match(ctx, qualifier)
+    run_league_hub(ctx, qualifier)
+
+
 def start_new_club_competition(ctx: GameContext, key: str) -> None:
     if key == "libertadores":
         variant = ctx.ui.menu(
@@ -342,6 +418,9 @@ def continue_saved_league(ctx: GameContext, key: str) -> None:
 
 def start_custom_cup(ctx: GameContext) -> None:
     """Copa de clubes con participantes libres: cualquier club de cualquier liga."""
+    host = choose_cup_host(ctx)  # first the host, before adding any club
+    if host is False:
+        return
     pool = get_club_pool(ctx)
     sizes = [n for n in (8, 16, 32, 64) if n <= len(pool)]
     size = choose_size(ctx, sizes, "clubes")
@@ -359,7 +438,11 @@ def start_custom_cup(ctx: GameContext) -> None:
         team.group = None
         teams_by_id[team.team_id] = team
     ctx.audio.play_sfx("sorteo")
-    ctx.ui.speak(f"Copa personalizada con {size} clubes. Se hace el sorteo de grupos.")
-    tournament = CopaPersonalizada(None, teams_by_id, user_team)
+    where = f" en {host['pais']}, final en {host['final'][0]}" if host else ""
+    ctx.ui.speak(
+        f"Copa personalizada con {size} clubes{where}. Se hace el sorteo de grupos. "
+        "Cada club juega 3 partidos en su grupo y pasan los dos primeros."
+    )
+    tournament = CopaPersonalizada(None, teams_by_id, user_team, host=host or None)
     _announce_first_match(ctx, tournament)
     run_league_hub(ctx, tournament)

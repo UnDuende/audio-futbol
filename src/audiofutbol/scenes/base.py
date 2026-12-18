@@ -12,6 +12,8 @@ from audiofutbol.domain.models import Team
 from audiofutbol.engine.audio import AudioEngine
 from audiofutbol.engine.config import GameConfig
 from audiofutbol.engine.paths import AppPaths
+from audiofutbol.engine.phrases import PhraseLibrary
+from audiofutbol.engine.tts.piper_voices import PiperVoiceBank
 from audiofutbol.engine.tts.service import SpeechService
 from audiofutbol.engine.updater import UpdateService
 from audiofutbol.engine.window import GameWindow
@@ -34,6 +36,8 @@ class GameContext:
     loaded_from_csv: bool
     extra_national_teams: list[Team] = field(default_factory=list)
     updater: UpdateService | None = None
+    voices: PiperVoiceBank | None = None
+    phrases: PhraseLibrary | None = None
 
     def match_settings(self) -> MatchSettings:
         return MatchSettings(
@@ -44,6 +48,7 @@ class GameContext:
             ceremonies_enabled=self.config.ceremonias,
             detailed_position=self.config.posicion_detallada,
             marker_callouts=self.config.marcaje_anunciado,
+            booth_enabled=self.config.cabina,
         )
 
     def save_config(self) -> None:

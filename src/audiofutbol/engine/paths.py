@@ -39,6 +39,14 @@ class AppPaths:
         return self.base_dir / "sonidos"
 
     @property
+    def voices_dir(self) -> Path:
+        return self.base_dir / "voces"
+
+    @property
+    def phrases_dir(self) -> Path:
+        return self.base_dir / "audios_generados"
+
+    @property
     def music_dir(self) -> Path:
         return self.base_dir / "musica"
 

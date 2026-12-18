@@ -1,0 +1,77 @@
+CAMBIOS: FRASES PREGRABADAS DEL RELATOR (sobre AudioFutbol 0.19.0)
+
+QUÉ HACE
+Cuando pasa algo importante en el partido, además del sonido de la tribuna y del texto que
+lee tu lector de pantalla, suena una frase grabada con la voz del relator o del analista:
+"¡Gooooool!", "Se va por encima del travesaño", "¡Atajadón del portero!", etc. No cambia
+el resultado de ningún partido.
+
+DÓNDE SUENA CADA FRASE
+- Gol tuyo: gol, golazo, gol olímpico, de cabeza, de chilena, de penal o de tiro libre,
+  según cómo lo metiste. En la tanda de penales, gol de penal.
+- Tiro que se va por encima: por_encima. Tiro desviado o que se va afuera: desviado.
+  Algunas veces, en vez de esa frase, suena una broma sobre el jugador.
+- Poste: palo. Atajada del portero: atajada (en tiros tuyos y del rival).
+- Penal cobrado: penal. Penal que se va fuera, da en el poste o lo ataja el portero: la
+  frase que corresponde.
+- Tarjeta amarilla y tarjeta roja.
+- Revisión del VAR.
+- Frases graciosas: cuando el árbitro deja seguir una falta táctica, cuando el equipo local
+  pierde por 2 goles o más al descanso, y cuando el partido termina 0 a 0.
+
+CÓMO SE EVITA QUE SE ENCIMEN
+- Los goles, los penales y la tarjeta roja cortan la frase que esté sonando.
+- Las demás esperan a que termine la anterior y a que la cabina no esté hablando.
+- Una misma categoría tarda al menos 12 segundos en volver a sonar.
+- Las frases menos importantes (atajada, desviado, palo, tarjeta amarilla, bromas) no suenan
+  siempre, solo algunas veces.
+- No repite el mismo audio dos veces seguidas.
+- Control corta la frase que esté sonando.
+
+OPCIONES
+Opciones > Partido y reglas > Frases pregrabadas del relator: activadas o desactivadas.
+Se escuchan con el volumen de la cabina (Opciones > Audio > Volumen de la cabina).
+Se guarda en config.json como "frases".
+
+ARCHIVOS NUEVOS
+- audios_generados\  118 audios listos, una subcarpeta por categoría, con indice.txt e
+  indice.json y un LEEME.txt.
+- datos\frases_relator.txt  el texto de todas las frases (118 líneas).
+- scripts\generar_frases.py  crea los audios con las voces de la carpeta voces.
+- GENERAR_FRASES.bat  doble clic para crear solo los audios que faltan.
+- tests\test_phrases.py  10 pruebas nuevas.
+- CAMBIOS_frases_pregrabadas.txt  este archivo.
+
+ARCHIVOS MODIFICADOS
+- src\audiofutbol\domain\match\phrases.py (nuevo): qué categoría pedir en cada jugada.
+- src\audiofutbol\domain\match\ports.py: el puerto MatchIO tiene play_phrase.
+- src\audiofutbol\domain\match\set_pieces.py: pide la frase en goles, tiros, poste,
+  atajadas, penales y tarjetas.
+- src\audiofutbol\domain\match\var.py: frase al empezar una revisión del VAR.
+- src\audiofutbol\domain\match\engine.py: árbitro que deja seguir, local que pierde al
+  descanso y cero a cero final.
+- src\audiofutbol\engine\phrases.py (nuevo): carga las carpetas, elige el audio y controla
+  los turnos.
+- src\audiofutbol\engine\audio.py: reproduce la frase en su propio canal con el volumen de
+  la cabina.
+- src\audiofutbol\engine\paths.py y config.py: carpeta audios_generados y opción "frases".
+- src\audiofutbol\scenes\base.py, match_scene.py, options.py y app.py: conexión y opción
+  en el menú.
+- scripts\build_exe.py: COMPILAR.bat ahora incluye la carpeta audios_generados.
+- CHANGELOG.md: entrada nueva en "Sin publicar".
+
+CÓMO USARLO
+1. Reemplaza tu carpeta del juego por esta (o copia los archivos nuevos y modificados).
+2. Juega normal: las frases suenan solas.
+3. Para compilar el .exe usa COMPILAR.bat como siempre.
+4. Para cambiar o agregar frases lee audios_generados\LEEME.txt.
+
+NOTAS
+- Los audios los hace Piper con las mismas voces de la cabina, así que el grito de gol es
+  una voz normal alargada y con más emoción, no un grito real. Si quieres un grito real,
+  graba el tuyo y guárdalo en audios_generados\gol.
+- Hay categorías con audios listos que el juego todavía no pide (falta, tiro de esquina,
+  saque de banda, comentarios del analista, etc.), porque la cabina y la narración ya cubren
+  esos momentos. Se pueden conectar en una versión futura.
+- Si un gol se anula con el VAR, el grito ya sonó, igual que el sonido de gol que ya existía.
+- Las 330 pruebas del proyecto pasan (320 anteriores y 10 nuevas).

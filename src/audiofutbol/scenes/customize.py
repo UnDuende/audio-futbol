@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 
 from audiofutbol.data.club_pool import build_club_pool, fresh_copy
+from audiofutbol.data.hosts import build_host_catalog
 from audiofutbol.domain.models import Team
 from audiofutbol.domain.text import normalize_text
 from audiofutbol.scenes.base import GameContext
@@ -17,6 +18,75 @@ def get_club_pool(ctx: GameContext) -> list[Team]:
     if key not in _pool_cache:
         _pool_cache[key] = build_club_pool(ctx.paths)
     return _pool_cache[key]
+
+
+_host_cache: dict[str, dict[str, list[tuple[str, str]]]] = {}
+
+
+def get_host_catalog(ctx: GameContext) -> dict[str, list[tuple[str, str]]]:
+    """Countries where the game has leagues, each with its stadium names."""
+    key = str(ctx.paths.base_dir)
+    if key not in _host_cache:
+        _host_cache[key] = build_host_catalog(ctx.paths)
+    return _host_cache[key]
+
+
+def choose_stadium(
+    ctx: GameContext, title: str, stadiums: list[tuple[str, str]], allow_random: bool = True
+) -> tuple[str, str] | None:
+    """Pick one stadium by name; returns None if cancelled."""
+    labels = [name for name, _ in stadiums]
+    if allow_random:
+        labels.append("Elegir uno al azar")
+    sel = ctx.ui.menu(title, labels)
+    if sel is None:
+        return None
+    if allow_random and sel == len(stadiums):
+        return random.choice(stadiums)
+    return stadiums[sel]
+
+
+def choose_host_country(
+    ctx: GameContext, title: str, allow_none: str | None = None
+) -> str | None:
+    """Pick the host country. Returns "" for the `allow_none` option, None if cancelled."""
+    catalog = get_host_catalog(ctx)
+    countries = list(catalog)
+    if not countries:
+        return ""
+    labels = [f"{c}, {len(catalog[c])} estadios" for c in countries]
+    if allow_none:
+        labels.append(allow_none)
+    sel = ctx.ui.menu(title, labels)
+    if sel is None:
+        return None
+    return "" if sel >= len(countries) else countries[sel]
+
+
+def choose_cup_host(ctx: GameContext) -> dict[str, object] | None | bool:
+    """Host of a custom cup: {"pais", "estadios", "final"}; {} for no host; False if cancelled."""
+    country = choose_host_country(
+        ctx,
+        "Sede del evento. Elige el país donde se juega la copa",
+        allow_none="Sin sede, cada partido en el estadio de uno de los clubes",
+    )
+    if country is None:
+        return False
+    if not country:
+        return {}
+    stadiums = get_host_catalog(ctx)[country]
+    final = choose_stadium(ctx, f"Estadio de la final en {country}", stadiums)
+    if final is None:
+        return False
+    return {"pais": country, "estadios": [list(s) for s in stadiums], "final": list(final)}
+
+
+def choose_neutral_venue(ctx: GameContext) -> tuple[str, str] | None:
+    """Neutral ground for a friendly: country first, then the stadium."""
+    country = choose_host_country(ctx, "Estadio neutral. Elige el país")
+    if not country:
+        return None
+    return choose_stadium(ctx, f"Estadio en {country}", get_host_catalog(ctx)[country], False)
 
 
 def _norm(team: Team) -> str:

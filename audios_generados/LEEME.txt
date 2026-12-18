@@ -1,0 +1,31 @@
+FRASES PREGRABADAS DEL RELATOR
+
+Esta carpeta tiene una subcarpeta por categoría (gol, golazo, por_encima, atajada, palo,
+tarjeta_roja, penal, var, empate_cero, etc.). El juego elige un audio al azar de la
+categoría que corresponde a la jugada.
+
+TUS PROPIAS GRABACIONES
+Copia archivos WAV, OGG o MP3 dentro de la subcarpeta de la categoría. Se usan solos, sin
+tocar nada más. Por ejemplo, un grito de gol grabado por ti va en audios_generados\gol.
+
+CAMBIAR O AGREGAR FRASES
+1. Abre datos\frases_relator.txt con el bloc de notas.
+2. Cada línea es:  categoria | voz | texto   (voz: relator o analista).
+3. Ejecuta GENERAR_FRASES.bat. Solo crea los audios que faltan.
+   Para rehacer todos: GENERAR_FRASES.bat --rehacer
+   Para rehacer solo una categoría: GENERAR_FRASES.bat --solo gol --rehacer
+
+indice.txt lista todos los audios con su texto, para leerlo con NVDA.
+
+CATEGORÍAS QUE EL JUEGO USA HOY
+gol, golazo, gol_olimpico, gol_cabeza, gol_chilena, gol_penal, gol_tiro_libre,
+por_encima, desviado, palo, atajada, penal, tarjeta_amarilla, tarjeta_roja, var,
+arbitro_no_ve, broma_jugador, local_pierde, empate_cero.
+
+Las demás categorías (falta, tiro_esquina, saque_banda, super_pase, regate,
+inicio_partido, medio_tiempo, final_partido, analista_*, etc.) ya tienen audios listos
+para usarlas en futuras versiones; hoy el juego no las pide porque la cabina y la
+narración ya dicen esos momentos.
+
+En Opciones > Partido y reglas puedes activar o desactivar estas frases. Se escuchan con
+el volumen de la cabina.

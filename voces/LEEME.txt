@@ -1,0 +1,9 @@
+﻿Voces de la cabina de transmision (relator y analista)
+
+Son voces neuronales de Piper (https://github.com/OHF-Voice/piper1-gpl) que funcionan sin internet.
+El relator usa es_ES-davefx-medium (voz de hombre; datos CC0).
+El analista usa la voz de hombre de es_ES-sharvard-medium (corpus Sharvard de la Universidad de Edimburgo, licencia Creative Commons Atribucion 3.0, https://datashare.ed.ac.uk/handle/10283/574).
+
+Si borras esta carpeta, o si Piper no esta instalado, el relator y el analista se leen con la voz de tu lector de pantalla, con su nombre delante.
+Durante una linea de la cabina, Espacio o Escape la salta, y Control la corta.
+El volumen se ajusta en Opciones, Audio, Volumen de la cabina. La cabina completa se activa o se apaga en Opciones, Partido y reglas.

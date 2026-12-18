@@ -35,12 +35,15 @@ class GameConfig:
     vol_reacciones: float = 0.40
     igualar_volumen: bool = True
     dispositivo_audio: str = ""
+    vol_cabina: float = 0.80
     gol_visitante: bool = True
     var: bool = True
     aviso_tiros: bool = True
     ceremonias: bool = True
     posicion_detallada: bool = True
     marcaje_anunciado: bool = True
+    cabina: bool = True
+    frases: bool = True
     braille: bool = True
     buscar_actualizaciones_al_iniciar: bool = True
     version_omitida: str = ""
@@ -57,6 +60,7 @@ class GameConfig:
         self.dispositivo_audio = (
             self.dispositivo_audio.strip() if isinstance(self.dispositivo_audio, str) else ""
         )
+        self.vol_cabina = _clamp_unit_float(self.vol_cabina, 0.80)
         self.musica = bool(self.musica)
         if isinstance(self.turno_seg, bool) or self.turno_seg not in (120, 60, 30):
             self.turno_seg = 60
@@ -66,6 +70,8 @@ class GameConfig:
         self.ceremonias = self.ceremonias if isinstance(self.ceremonias, bool) else True
         self.posicion_detallada = self.posicion_detallada if isinstance(self.posicion_detallada, bool) else True
         self.marcaje_anunciado = self.marcaje_anunciado if isinstance(self.marcaje_anunciado, bool) else True
+        self.cabina = self.cabina if isinstance(self.cabina, bool) else True
+        self.frases = self.frases if isinstance(self.frases, bool) else True
         self.braille = bool(self.braille)
         self.buscar_actualizaciones_al_iniciar = bool(
             self.buscar_actualizaciones_al_iniciar
@@ -83,12 +89,15 @@ class GameConfig:
             "vol_reacciones": self.vol_reacciones,
             "igualar_volumen": self.igualar_volumen,
             "dispositivo_audio": self.dispositivo_audio,
+            "vol_cabina": self.vol_cabina,
             "gol_visitante": self.gol_visitante,
             "var": self.var,
             "aviso_tiros": self.aviso_tiros,
             "ceremonias": self.ceremonias,
             "posicion_detallada": self.posicion_detallada,
             "marcaje_anunciado": self.marcaje_anunciado,
+            "cabina": self.cabina,
+            "frases": self.frases,
             "braille": self.braille,
             "buscar_actualizaciones_al_iniciar": self.buscar_actualizaciones_al_iniciar,
             "version_omitida": self.version_omitida,

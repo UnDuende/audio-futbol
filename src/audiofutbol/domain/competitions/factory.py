@@ -22,6 +22,7 @@ from audiofutbol.domain.competitions.club_tournaments import (
 )
 from audiofutbol.domain.competitions.nations_league import NationsLeague
 from audiofutbol.domain.competitions.copa_america import CopaAmerica
+from audiofutbol.domain.competitions.eliminatoria import EliminatoriaAmerica
 from audiofutbol.domain.competitions.world_cup import WorldCup
 from audiofutbol.domain.competitions.world_career import WorldCareer
 
@@ -190,6 +191,7 @@ SAVE_SLOTS: tuple[tuple[str, str], ...] = (
     (BrazilianCareer.KEY, f"{BrazilianCareer.TITLE}, guardado anterior"),
     ("mundial", "Mundial"),
     (CopaAmerica.KEY, CopaAmerica.TITLE),
+    (EliminatoriaAmerica.KEY, EliminatoriaAmerica.TITLE),
     ("liga", "Liga de Naciones"),
     ("champions", "Liga de Campeones"),
     ("libertadores", "Copa Libertadores"),
@@ -211,6 +213,7 @@ _CLASS_BY_TYPE: dict[str, type[Any]] = {
     BrazilianCareer.KEY: BrazilianCareer,
     "mundial": WorldCup,
     CopaAmerica.KEY: CopaAmerica,
+    EliminatoriaAmerica.KEY: EliminatoriaAmerica,
     "liga": NationsLeague,
     "champions": ChampionsLeague,
     "libertadores": CopaLibertadores,

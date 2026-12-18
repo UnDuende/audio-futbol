@@ -6,7 +6,7 @@ import random
 
 from audiofutbol.data.club_pool import fresh_copy
 from audiofutbol.domain.competitions.copa_america import (
-    FIELD_SIZE, CopaAmerica, official_field,
+    FIELD_SIZE, HOST_COUNTRIES, CopaAmerica, official_field,
 )
 from audiofutbol.domain.competitions.world_cup import GROUP_LETTERS, WorldCup
 from audiofutbol.domain.models import Team
@@ -14,10 +14,16 @@ from audiofutbol.scenes.base import GameContext
 from audiofutbol.scenes.ceremony import run_trophy_ceremony
 from audiofutbol.scenes.creation_preview import simulate_preview
 from audiofutbol.scenes.customize import (
-    choose_national_field, choose_size, pick_participants,
+    choose_national_field, choose_size, choose_stadium, get_host_catalog,
+    pick_participants,
 )
 from audiofutbol.scenes.match_scene import run_tournament_match
 from audiofutbol.ui.widgets import squad_lines
+
+
+def _captain_name(team: Team) -> str | None:
+    captain = team.captain()
+    return captain.name if captain else None
 
 
 def _finish_world_cup(ctx: GameContext, wc: WorldCup, *, preview: bool = False) -> None:
@@ -50,6 +56,8 @@ def _finish_world_cup(ctx: GameContext, wc: WorldCup, *, preview: bool = False) 
             runner_up=runner_up.name,
             third=third.name,
             user_name=wc.user_team.name,
+            champion_captain=_captain_name(champ),
+            runner_up_captain=_captain_name(runner_up),
         )
         ctx.saves.delete(wc.KEY)
     ctx.ui.reader(
@@ -266,14 +274,41 @@ def _copa_america_field(ctx: GameContext) -> tuple[list[Team], Team] | None:
     return chosen, user
 
 
+def _choose_copa_america_host(ctx: GameContext) -> dict[str, object] | bool:
+    """Host country (Mexico, Brazil or Argentina) and final stadium. {} = no host; False = cancelled."""
+    catalog = get_host_catalog(ctx)
+    countries = [c for c in HOST_COUNTRIES if catalog.get(c)]
+    if not countries:
+        return {}
+    labels = [f"{c}, {len(catalog[c])} estadios" for c in countries] + [
+        "Sin sede, los partidos no tienen estadio"
+    ]
+    sel = ctx.ui.menu("Sede de la Copa América. Elige el país donde se juega", labels)
+    if sel is None:
+        return False
+    if sel >= len(countries):
+        return {}
+    country = countries[sel]
+    stadiums = catalog[country]
+    final = choose_stadium(ctx, f"Estadio de la final en {country}", stadiums)
+    if final is None:
+        return False
+    return {"pais": country, "estadios": [list(x) for x in stadiums], "final": list(final)}
+
+
 def start_new_copa_america(ctx: GameContext) -> None:
     field = _copa_america_field(ctx)
     if field is None:
         return
     teams, user_team = field
+    host = _choose_copa_america_host(ctx)
+    if host is False:
+        return
     ctx.ui.speak(f"Copa América de {len(teams)} selecciones. Se hace el sorteo.")
+    if host:
+        ctx.ui.speak(f"Sede: {host['pais']}. La final se juega en {host['final'][0]}.")
     ctx.audio.play_sfx("sorteo")
-    cup = CopaAmerica(teams, user_team)
+    cup = CopaAmerica(teams, user_team, host=host or None)
     grp = cup.group_of(user_team)
     if grp:
         rivals = ", ".join(t.name for t in grp if t is not user_team)

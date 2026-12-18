@@ -74,6 +74,27 @@ class Player:
         )
 
 
+def pick_captain(players: list[Player]) -> Player | None:
+    """Deterministic captain: the most experienced among the best-rated outfield-or-keeper players.
+
+    Takes the six highest-rated players, then prefers the oldest (known birth year);
+    ties fall back to higher rating and then to the lower shirt number. Never random,
+    so the same squad always announces the same captain.
+    """
+    pool = [p for p in players if p.name]
+    if not pool:
+        return None
+    top = sorted(pool, key=lambda p: (-p.overall, p.number))[:6]
+    return min(
+        top,
+        key=lambda p: (
+            p.birth_year if p.birth_year is not None else 9999,
+            -p.overall,
+            p.number,
+        ),
+    )
+
+
 @dataclass
 class Team:
     """A national team or club with a squad and optional venue metadata."""
@@ -91,6 +112,7 @@ class Team:
     lineup_names: list[str] | None = None
     positions: dict[str, str] = field(default_factory=dict)
     takers: dict[str, str] = field(default_factory=dict)
+    roles: dict[str, str] = field(default_factory=dict)  # player name -> role key
     mentality: int = 0
 
     def lineup(
@@ -138,6 +160,10 @@ class Team:
             xi = [Player("Portero suplente", "POR", 60)] + xi[:10]
         xi.sort(key=lambda p: POSITION_ORDER[p.position])
         return xi
+
+    def captain(self, xi: list[Player] | None = None) -> Player | None:
+        """Captain among `xi` (or the full-strength starting XI when not given)."""
+        return pick_captain(xi if xi else self.starting_xi(ignore_suspensions=True))
 
     def starting_xi(self, ignore_suspensions: bool = False) -> list[Player]:
         """Pick the strongest available 11 players respecting 1-4-3-3 formation."""
@@ -187,6 +213,7 @@ class Team:
             "lineup_names": self.lineup_names,
             "positions": dict(self.positions),
             "takers": dict(self.takers),
+            "roles": dict(self.roles),
             "mentality": self.mentality,
         }
 
@@ -210,6 +237,7 @@ class Team:
             ),
             positions={str(k): str(v) for k, v in (data.get("positions") or {}).items()},
             takers={str(k): str(v) for k, v in (data.get("takers") or {}).items()},
+            roles={str(k): str(v) for k, v in (data.get("roles") or {}).items()},
             mentality=int(data.get("mentality", 0)),
         )
 

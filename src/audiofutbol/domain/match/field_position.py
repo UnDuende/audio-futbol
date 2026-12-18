@@ -3,7 +3,8 @@
 The match engine models the pitch in four zones. Each zone is split here into three
 bands so narration can say, for example, "en la media luna de tu área" or "en tu mitad
 del terreno, antes del círculo central". Bands only change the words: they never use the
-match random stream, so results are identical with or without them.
+match random stream, so results are identical with or without them. The one gameplay use is
+the distance of a free kick in zone 2: the closest band is a long free kick with a wall.
 """
 
 from __future__ import annotations

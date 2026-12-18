@@ -32,6 +32,11 @@ from audiofutbol.domain.match.field_position import (
     marker_line,
     place_text,
 )
+from audiofutbol.domain.match.journal import compute_player_values, match_mvp_line
+from audiofutbol.domain.match.morale import DESPERATE_THRESHOLD, desperation, mood_for
+from audiofutbol.domain.match.officiating import RefereeLog, RefereeProfile, pick_referee
+from audiofutbol.domain.match.pitch import PitchProfile, pick_pitch
+from audiofutbol.domain.match.player_roles import PLAYER_ROLES, role_profile
 from audiofutbol.domain.match.ports import MatchSettings
 from audiofutbol.domain.models import POSITION_ORDER, MatchResult, Player, Team
 
@@ -87,12 +92,12 @@ WEATHER_PROFILES: tuple[WeatherProfile, ...] = (
     WeatherProfile(
         key="despejado",
         name_es="despejado",
-        announcement="El cielo está despejado y el césped en perfectas condiciones.",
+        announcement="El cielo está despejado.",
     ),
     WeatherProfile(
         key="nublado",
         name_es="fresco y nublado",
-        announcement="Noche fresca y césped rápido, ideal para un partido intenso.",
+        announcement="Noche fresca y nublada, ideal para un partido intenso.",
         shot_skid_mod=1.03,
     ),
     WeatherProfile(
@@ -151,6 +156,7 @@ MOOD_LABELS_ES: dict[str, str] = {
     "ansioso": "ansioso por el resultado",
     "frustrado": "frustrado e impaciente",
     "caliente": "muy caliente y agresivo",
+    "desesperado": "desesperado y volcado al frente sin orden",
 }
 
 TACTIC_PROFILES: dict[str, dict[str, Any]] = {
@@ -243,6 +249,9 @@ class MatchState:
         self.table_advantage = table_advantage
         self.first_leg = first_leg
         self.home_index = home_index
+        # True when the user's team (always index 0) plays on its own ground; the engine refines
+        # it from the commentary context, which knows about neutral venues.
+        self.user_is_home: bool = home_index == 0
         self.away_goals_rule = away_goals_rule
         self.no_extra_time = no_extra_time
         self.stadium = stadium
@@ -252,6 +261,15 @@ class MatchState:
         self.weather: WeatherProfile = self.rng.choices(
             WEATHER_PROFILES, weights=[48, 22, 18, 12]
         )[0]
+        # Referee and grass use a side generator seeded from (not consuming) the match RNG, so the
+        # rest of a seeded match keeps its exact sequence.
+        state_words = self.rng.getstate()[1]
+        aux_rng = random.Random(f"{state_words[0]}-{state_words[1]}-{state_words[-1]}")
+        self.pitch: PitchProfile = pick_pitch(aux_rng, self.weather.key)
+        self.referee: RefereeProfile = pick_referee(aux_rng)
+        self.referee_log = RefereeLog()
+        self.last_protest_turn: int = -99
+        self.player_saves: dict[int, int] = {}
         self.tactics: list[str] = [
             MENTALITY_TACTIC.get(max(-2, min(2, int(t.mentality))), "equilibrado")
             for t in self.teams
@@ -300,6 +318,7 @@ class MatchState:
         self.assign_slots(1)
         self.sort_lineup(0)
         self.sort_lineup(1)
+        self.role_orders: list[dict[int, str]] = [self._resolve_roles(0), self._resolve_roles(1)]
         self.takers: list[dict[str, Player]] = [
             self._resolve_takers(0),
             self._resolve_takers(1),
@@ -542,11 +561,14 @@ class MatchState:
         for idx in (0, 1):
             diff = score[idx] - score[1 - idx]
             m = self.morale[idx]
+            forced = mood_for(self, idx, False)
             if self.tension >= 65 and (m <= 1.0 or self.fouls[idx] >= 5):
                 self.mood_state[idx] = "caliente"
-            elif m >= 4.5 or (diff >= 2 and m >= 1.5):
+            elif forced == "desesperado":
+                self.mood_state[idx] = "desesperado"
+            elif m >= 4.5 or forced == "euforico" or (diff >= 2 and m >= 1.5):
                 self.mood_state[idx] = "euforico"
-            elif m >= 1.8 or (diff == 1 and m >= 0.0):
+            elif m >= 1.8 or forced == "confiado" or (diff == 1 and m >= 0.0):
                 self.mood_state[idx] = "confiado"
             elif diff < 0 and progress >= 0.68:
                 self.mood_state[idx] = "ansioso"
@@ -554,6 +576,20 @@ class MatchState:
                 self.mood_state[idx] = "frustrado"
             else:
                 self.mood_state[idx] = "sereno"
+
+    def desperation(self, team_idx: int) -> float:
+        """0.0 .. 1.0 urgency of a team that trails as the clock runs (see `morale`)."""
+        return desperation(self, team_idx)
+
+    def is_desperate(self, team_idx: int) -> bool:
+        return desperation(self, team_idx) >= DESPERATE_THRESHOLD
+
+    def record_save(self, def_idx: int) -> None:
+        """Count a goalkeeper save for the team and credit the keeper who made it."""
+        self.saves[def_idx] += 1
+        keeper = self.goalkeeper(def_idx)
+        if keeper is not None:
+            self.player_saves[id(keeper)] = self.player_saves.get(id(keeper), 0) + 1
 
     def mood_label(self, team_idx: int) -> str:
         self.update_moods()
@@ -611,6 +647,8 @@ class MatchState:
             f"{self.momentum_summary()}{sol}{space}"
         )
         lines.append(f"Clima y ambiente: {self.weather.name_es}. {self.tension_summary()}")
+        lines.append(f"Césped: {self.pitch.name_es}." + (f" {self.pitch.warning}" if self.pitch.warning else ""))
+        lines.append(f"Árbitro: {self.referee.short_label()}.")
         if self.flank_attacks["izquierda"] > 0 or self.flank_attacks["derecha"] > 0:
             lines.append(
                 f"Llegadas rivales por banda: {self.flank_attacks['izquierda']} por tu izquierda "
@@ -843,6 +881,39 @@ class MatchState:
         return c
 
     # ------------------------------------------------------------- Fixed Takers
+    def _resolve_roles(self, idx: int) -> dict[int, str]:
+        """Role orders saved on the team (by player name) that still apply to the XI."""
+        team = self.teams[idx]
+        by_name = {p.name: p for p in self.xi[idx]}
+        return {
+            id(by_name[name]): key
+            for name, key in (team.roles or {}).items()
+            if name in by_name and key in PLAYER_ROLES
+        }
+
+    def role_of(self, player: Player, team_idx: int = 0) -> str | None:
+        return self.role_orders[team_idx].get(id(player))
+
+    def set_player_role(self, team_idx: int, player: Player, key: str | None) -> None:
+        """Give `player` a role (None clears it), keep the team record and refresh ratings."""
+        team = self.teams[team_idx]
+        if key is None or key not in PLAYER_ROLES:
+            self.role_orders[team_idx].pop(id(player), None)
+            team.roles.pop(player.name, None)
+        else:
+            self.role_orders[team_idx][id(player)] = key
+            team.roles[player.name] = key
+        self.refresh_ratings()
+
+    def role_tilt(self, team_idx: int) -> dict[str, float]:
+        orders = self.role_orders[team_idx]
+        pairs = [
+            (self.player_role(p), orders[id(p)])
+            for p in self.xi[team_idx]
+            if id(p) in orders and id(p) not in self.injured
+        ]
+        return role_profile(pairs, self.formation_counts(team_idx).get("DEF", 0))
+
     def _resolve_takers(self, idx: int) -> dict[str, Player]:
         team = self.teams[idx]
         by_name = {p.name: p for p in team.players}
@@ -1064,6 +1135,10 @@ class MatchState:
         res["att"] += tp["att"]
         res["mid"] += tp["mid"]
         res["dfn"] += tp["dfn"]
+        tilt = self.role_tilt(team_idx)
+        res["att"] += tilt["att"]
+        res["mid"] += tilt["mid"]
+        res["dfn"] += tilt["dfn"]
         return res
 
     def refresh_ratings(self) -> None:
@@ -1381,6 +1456,8 @@ class MatchState:
             out.append("Fue un partido con pocas emociones.")
         for m, txt in self.highlights:
             out.append(f"Minuto {m}. {txt}")
+        out.append(match_mvp_line(compute_player_values(self)))
+        out.append(f"Árbitro: {self.referee.short_label()}. Césped: {self.pitch.name_es}.")
         out.append("Estadísticas del partido.")
         out.extend(self.stats_lines(self.snapshot()))
         return out

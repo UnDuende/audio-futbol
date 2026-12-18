@@ -60,8 +60,12 @@ def prematch_beats(
     home_index: int | None,
     is_final: bool,
     rng: random.Random | None = None,
+    captains: tuple[str | None, str | None] = (None, None),
 ) -> list[CeremonyBeat]:
     """Walkout, anthem (finals), handshakes and coin toss.
+
+    `captains` holds the armband wearers (user, rival); when known they are announced
+    at the walkout of finals and again when they meet the referee for the toss.
 
     `kickoff_team` is already decided by the match engine (0 = user, 1 = rival);
     the toss narration is built around it so the outcome stays consistent.
@@ -115,6 +119,14 @@ def prematch_beats(
                 volume=0.5,
             )
         )
+        if captains[0] and captains[1]:
+            beats.append(
+                CeremonyBeat(
+                    f"Al frente de cada equipo, con el brazalete, "
+                    f"{captains[0]} por {_label(0, names[0])} y "
+                    f"{captains[1]} por {names[1]}."
+                )
+            )
 
     beats.append(
         CeremonyBeat(
@@ -127,11 +139,19 @@ def prematch_beats(
         )
     )
 
-    beats.append(
-        CeremonyBeat(
-            "Los capitanes y el árbitro se reúnen en el círculo central para el sorteo con la moneda."
+    if captains[0] and captains[1]:
+        beats.append(
+            CeremonyBeat(
+                f"Para el sorteo con la moneda se reúnen en el círculo central el árbitro y los capitanes: "
+                f"{captains[0]}, de {_label(0, names[0])}, y {captains[1]}, de {names[1]}."
+            )
         )
-    )
+    else:
+        beats.append(
+            CeremonyBeat(
+                "Los capitanes y el árbitro se reúnen en el círculo central para el sorteo con la moneda."
+            )
+        )
     beats.append(
         CeremonyBeat("El árbitro lanza la moneda al aire.", sfx="volado", pause_ms=2600)
     )
@@ -164,6 +184,8 @@ def trophy_beats(
     user_name: str,
     third: str | None = None,
     rng: random.Random | None = None,
+    champion_captain: str | None = None,
+    runner_up_captain: str | None = None,
 ) -> list[CeremonyBeat]:
     """Medals, trophy presentation and lap of honor after a competition ends."""
     rnd = rng if rng is not None else random.Random()
@@ -211,20 +233,28 @@ def trophy_beats(
             pause_ms=2200,
         )
     )
-    if user_champion:
-        beats.append(
+    if runner_up_captain:
+        beats.insert(
+            len(beats) - 1,
             CeremonyBeat(
-                f"¡El capitán de tu equipo, {champion}, recibe el trofeo y lo levanta al cielo!",
-                sfx="gol",
-            )
+                f"Su capitán, {runner_up_captain}, recibe la medalla de subcampeón de manos de las autoridades."
+            ),
         )
+    if user_champion:
+        who = (
+            f"El capitán de tu equipo, {champion_captain}, de {champion}"
+            if champion_captain
+            else f"El capitán de tu equipo, {champion}"
+        )
+        beats.append(CeremonyBeat(f"¡{who}, recibe el trofeo y lo levanta al cielo!", sfx="gol"))
     else:
+        who = (
+            f"El capitán {champion_captain}, de {champion}"
+            if champion_captain
+            else f"El capitán de {champion}"
+        )
         beats.append(
-            CeremonyBeat(
-                f"El capitán de {champion} recibe el trofeo y lo levanta al cielo.",
-                sfx="gol",
-                volume=0.8,
-            )
+            CeremonyBeat(f"{who}, recibe el trofeo y lo levanta al cielo.", sfx="gol", volume=0.8)
         )
     beats.append(
         CeremonyBeat(

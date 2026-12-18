@@ -27,6 +27,13 @@ from audiofutbol.domain.match.board import (
     format_quality,
     yellow_card_badge,
 )
+from audiofutbol.domain.match.player_roles import (
+    PLAYER_ROLES,
+    ROLE_LINE_NAMES,
+    role_effect,
+    role_name,
+    roles_for_line,
+)
 from audiofutbol.domain.match.ports import MatchIO
 from audiofutbol.domain.match.state import MatchState
 from audiofutbol.domain.models import POSITION_ORDER, Player, Team
@@ -100,7 +107,9 @@ class TacticsManager:
                 )
                 if p is not None:
                     used.add(id(p))
-                    parts.append(f"{role_text(code)}, {p.name}")
+                    given = st.role_of(p, idx)
+                    note = f", rol {role_name(given).lower()}" if given else ""
+                    parts.append(f"{role_text(code)}, {p.name}{note}")
             start += n
             out.append(f"{label}: {'; '.join(parts)}")
         others = [
@@ -499,6 +508,70 @@ class TacticsManager:
                 team.takers[kind] = chosen.name
                 self._tell(f"{name.lower()} cobrará siempre: {chosen.name}.")
 
+    def _role_candidates(self) -> list[Player]:
+        st = self.state
+        return [
+            p
+            for p in st.xi[0]
+            if st.player_role(p) in ROLE_LINE_NAMES and id(p) not in st.injured
+        ]
+
+    def assigned_roles_count(self) -> int:
+        st = self.state
+        return sum(
+            1
+            for p in self._role_candidates()
+            if (key := st.role_of(p)) and PLAYER_ROLES[key].line == st.player_role(p)
+        )
+
+    def _roles_menu(self, prematch: bool = False) -> None:
+        """Give instructions such as stopper, libero or false nine to players of the XI."""
+        st = self.state
+        pos = 0
+        while True:
+            players = self._role_candidates()
+            ops = []
+            for p in players:
+                given = st.role_of(p)
+                valid = given and PLAYER_ROLES[given].line == st.player_role(p)
+                ops.append(
+                    f"{p.name}, {st.slot_text(p)}: "
+                    f"{role_name(given) if valid else 'sin rol especial'}"
+                )
+            ops.append("Volver")
+            k = self._menu(
+                "Roles de jugadores. Elige un jugador para darle una función",
+                ops,
+                min(pos, len(ops) - 1),
+                prematch=prematch,
+            )
+            if k is None or k >= len(players):
+                return
+            pos = k
+            player = players[k]
+            line = st.player_role(player)
+            defenders = st.formation_counts(0).get("DEF", 0)
+            choices = roles_for_line(line)
+            texts = ["Sin rol especial"]
+            for role in choices:
+                half = role_effect(role, defenders) < 1.0
+                warn = " Con tu esquema actual rinde la mitad." if half else ""
+                texts.append(f"{role.name}. {role.summary}{warn}")
+            k2 = self._menu(
+                f"Rol para {player.name}, {ROLE_LINE_NAMES[line][:-1]}",
+                texts,
+                prematch=prematch,
+            )
+            if k2 is None:
+                continue
+            if k2 == 0:
+                st.set_player_role(0, player, None)
+                self._tell(f"{player.name} juega sin rol especial.")
+            else:
+                chosen = choices[k2 - 1]
+                st.set_player_role(0, player, chosen.key)
+                self._tell(f"{player.name} jugará de {chosen.name.lower()}. {chosen.summary}")
+
     def _board_status_line(self, include_fatigue: bool = False) -> str:
         st = self.state
         avg_txt = format_quality(st.lineup_average_quality(0, include_fatigue=include_fatigue))
@@ -807,6 +880,7 @@ class TacticsManager:
                 add("ext", "Cambiar de banda a mis extremos o volantes")
             add("move", "Mover a un jugador a otra posición")
             add("takers", "Cobradores: penales, tiros libres y córners")
+            add("roles", f"Roles de jugadores: stopper, líbero, pivote y más ({self.assigned_roles_count()} asignados)")
             add("mental", f"Mentalidad: {MENTALITY_NAMES[st.mentality(0)]}")
             if not club_setup and self.edit_planned_changes is not None:
                 add("planned", "Cambios por situación")
@@ -872,6 +946,8 @@ class TacticsManager:
                 self._move_menu(prematch)
             elif act == "takers":
                 self._takers_menu(prematch=prematch)
+            elif act == "roles":
+                self._roles_menu(prematch=prematch)
             elif act == "mental":
                 self._mentality_menu(prematch)
             elif act == "planned" and self.edit_planned_changes is not None:

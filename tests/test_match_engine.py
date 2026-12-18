@@ -332,7 +332,7 @@ def test_rival_context_adapts_tactic_and_emotional_mood() -> None:
     io = HeadlessMatchIO(rng=random.Random(21))
     engine = MatchEngine(team_a, team_b, io=io, auto=False, rng=random.Random(21))
 
-    # Rival trailing late -> switches to offensive posture and anxious/frustrated mood
+    # Rival trailing late -> switches to offensive posture and a desperate mood
     engine.state.goals = [2, 0]
     engine.state.turn = int(engine.state.total_turns * 0.75)
     engine.state.shift_morale(0, 5.0)
@@ -341,7 +341,8 @@ def test_rival_context_adapts_tactic_and_emotional_mood() -> None:
 
     assert engine.state.rival_tactic == "ofensivo"
     assert engine.state.mood_state[0] == "euforico"
-    assert engine.state.mood_state[1] == "ansioso"
+    # Trailing by two goals with the clock running now makes the side desperate, not just anxious.
+    assert engine.state.mood_state[1] == "desesperado"
     assert engine._rival_aggression() > 0.15
 
     # Rival leading late -> switches to defensive posture to protect the result

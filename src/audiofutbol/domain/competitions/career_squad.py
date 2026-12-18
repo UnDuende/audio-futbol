@@ -54,6 +54,7 @@ def copy_tactics(source: Team, target: Team) -> None:
     target.lineup_names = [n for n in source.lineup_names or [] if n in names] or None
     target.positions = {n: pos for n, pos in source.positions.items() if n in names}
     target.takers = {kind: n for kind, n in source.takers.items() if n in names}
+    target.roles = {n: key for n, key in source.roles.items() if n in names}
 
 
 def refresh_squad(source: Team, target: Team) -> None:

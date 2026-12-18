@@ -202,3 +202,64 @@ def test_config_ceremonies_flag() -> None:
     cfg.ceremonias = False
     cfg.clamp()
     assert cfg.ceremonias is False
+
+
+def test_pick_captain_prefers_experienced_top_rated_player() -> None:
+    from audiofutbol.domain.models import Player, pick_captain
+
+    players = [
+        Player("Joven Estrella", "DEL", 90, number=9, birth_year=2004),
+        Player("Veterano Líder", "MED", 86, number=8, birth_year=1990),
+        Player("Portero Sólido", "POR", 84, number=1, birth_year=1992),
+        Player("Suplente Viejo", "DEF", 50, number=30, birth_year=1980),
+    ] + [Player(f"Titular {i}", "DEF", 80 - i, number=10 + i, birth_year=2000) for i in range(6)]
+    captain = pick_captain(players)
+    assert captain is not None and captain.name == "Veterano Líder"
+    assert pick_captain([]) is None
+
+
+def test_prematch_beats_announce_captains_at_toss_and_in_finals() -> None:
+    caps = ("Lionel", "Casemiro")
+    normal = prematch_beats(
+        user_name="Argentina",
+        rival_name="Brasil",
+        kickoff_team=0,
+        home_index=None,
+        is_final=False,
+        rng=random.Random(3),
+        captains=caps,
+    )
+    text = " ".join(b.text for b in normal)
+    assert "Lionel" in text and "Casemiro" in text
+    assert text.index("Lionel") < text.index("moneda al aire")
+
+    final = prematch_beats(
+        user_name="Argentina",
+        rival_name="Brasil",
+        kickoff_team=0,
+        home_index=None,
+        is_final=True,
+        rng=random.Random(3),
+        captains=caps,
+    )
+    assert sum(b.text.count("Lionel") for b in final) == 2  # lineup + coin toss
+
+    # Without captains the original wording is preserved.
+    plain = prematch_beats(
+        user_name="Argentina", rival_name="Brasil", kickoff_team=0, home_index=None, is_final=False
+    )
+    assert any("Los capitanes y el árbitro se reúnen" in b.text for b in plain)
+
+
+def test_trophy_beats_name_the_champion_captain() -> None:
+    beats = trophy_beats(
+        title="Copa América",
+        champion="Argentina",
+        runner_up="Brasil",
+        user_name="México",
+        rng=random.Random(0),
+        champion_captain="Lionel",
+        runner_up_captain="Casemiro",
+    )
+    text = " ".join(b.text for b in beats)
+    assert "Lionel" in text and "Casemiro" in text

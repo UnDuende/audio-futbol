@@ -14,6 +14,8 @@ def run_trophy_ceremony(
     runner_up: str,
     user_name: str,
     third: str | None = None,
+    champion_captain: str | None = None,
+    runner_up_captain: str | None = None,
 ) -> None:
     """Narrate medals, trophy presentation and lap of honor; Escape skips, Space jumps a line."""
     if not ctx.config.ceremonias:
@@ -24,6 +26,8 @@ def run_trophy_ceremony(
         runner_up=runner_up,
         user_name=user_name,
         third=third,
+        champion_captain=champion_captain,
+        runner_up_captain=runner_up_captain,
     )
     ctx.ui.speak("Ceremonia de premiación. Escape para omitirla, Espacio para pasar a la siguiente línea.")
     if ctx.window.wait_or_skip_action(2200) == "escape":

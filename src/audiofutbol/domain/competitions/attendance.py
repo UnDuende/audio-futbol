@@ -14,6 +14,13 @@ def calculate_attendance(tournament: Any, match_idx: int) -> tuple[str, float] |
                 "El estadio está lleno hasta la bandera: es una final.",
                 1.15,
             )
+        if getattr(tournament, "is_final_match", lambda: False)():
+            return (
+                "El estadio está lleno hasta la bandera: es la gran final.",
+                1.15,
+            )
+        if getattr(tournament, "host", None):  # hosted event: no home crowd
+            return ("El estadio luce una buena entrada para el torneo.", 0.9)
         home_team = tournament.pairs[match_idx][0]
         row = tournament.table[home_team.name]
         home_played = row.get("lj", 0)

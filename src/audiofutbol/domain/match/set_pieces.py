@@ -6,6 +6,8 @@ from typing import Callable
 
 from audiofutbol.domain.formations import stable_hash
 from audiofutbol.domain.match.commentary import MatchCommentary
+from audiofutbol.domain.match.morale import reckless_boost
+from audiofutbol.domain.match.phrases import goal_phrase, request_phrase
 from audiofutbol.domain.match.ports import MatchIO
 from audiofutbol.domain.match.state import PENALTY_DIRECTIONS, ZONES_OWN, MatchState
 from audiofutbol.domain.match.var import VarSystem
@@ -49,6 +51,13 @@ class SetPieceResolver:
     def _sfx(self, event: str, pan: float | None = None) -> None:
         if not self.state.muted:
             self.io.play_sfx(event, pan=pan)
+
+    def _goal_sfx(self, team_idx: int) -> str:
+        """Goal roar: the euphoric one only for your own goals when you play at home."""
+        return "gol_local" if team_idx == 0 and self.state.user_is_home else "gol"
+
+    def _phrase(self, category: str) -> None:
+        request_phrase(self.io, self.state.muted, category)
 
     def _announce_shots(self, team_idx: int) -> None:
         if self.state.settings.shot_notice_enabled:
@@ -303,8 +312,9 @@ class SetPieceResolver:
         if roll < 0.30:
             self.state.shots_on_target[att_idx] += 1
             self.state.shots_saved[att_idx] += 1
-            self.state.saves[def_idx] += 1
+            self.state.record_save(def_idx)
             self._sfx("parada")
+            self._phrase("atajada")
             self._speak("El portero se estira y ataja el balón con esfuerzo.")
             self._announce_shots(att_idx)
             if self.state.roll(0.20):
@@ -314,6 +324,7 @@ class SetPieceResolver:
         elif roll < 0.42:
             self.state.shots_post[att_idx] += 1
             self._sfx("poste")
+            self._phrase("palo")
             self._speak("¡Poste! El balón da en el poste, por centímetros.")
             self.state.add_highlight(
                 f"Casi gol olímpico de {taker.name}, de {self.state.team_name(att_idx)}: el balón da en el poste."
@@ -326,12 +337,14 @@ class SetPieceResolver:
         elif roll < 0.60:
             self.state.shots_off_target[att_idx] += 1
             self._sfx("casi")
+            self._phrase("por_encima")
             self._speak("El balón se cuela rozando el travesaño y sale por encima.")
             self._announce_shots(att_idx)
             self.goal_kick(def_idx)
         else:
             self.state.shots_off_target[att_idx] += 1
             self._sfx("casi")
+            self._phrase("desviado")
             self._speak("El balón se va directo por la línea de fondo.")
             self._announce_shots(att_idx)
             self.goal_kick(def_idx)
@@ -412,6 +425,7 @@ class SetPieceResolver:
             "ansioso": 0.95,
             "frustrado": 0.93,
             "caliente": 0.94,
+            "desesperado": 0.92,
         }.get(mood, 1.0)
         variance_mod = self.state.rng.uniform(0.92, 1.09)
 
@@ -478,10 +492,11 @@ class SetPieceResolver:
             self.state.shots_on_target[att_idx] += 1
             self.state.shots_saved[att_idx] += 1
             self.state.drought_turns[att_idx] = 0
-            self.state.saves[def_idx] += 1
+            self.state.record_save(def_idx)
             self.state.shift_morale(def_idx, 0.8)
             self.state.shift_momentum(-1.4 if att_idx == 0 else 1.8)
             self._sfx("parada", self.state.stereo_pan(0.15))
+            self._phrase("atajada")
             gk = self.state.goalkeeper(def_idx)
             self._speak(
                 f"El portero {gk.name} ataja el disparo."
@@ -506,6 +521,7 @@ class SetPieceResolver:
         elif roll < 0.55:
             self.state.shots_post[att_idx] += 1
             self._sfx("poste", self.state.stereo_pan(0.15))
+            self._phrase("palo")
             self.state.shift_momentum(0.8 if att_idx == 0 else -0.8)
             self._speak("¡Poste!")
             self.state.add_highlight(
@@ -523,6 +539,7 @@ class SetPieceResolver:
             self.state.shots_off_target[att_idx] += 1
             self._sfx("casi")
             q = self.state.rng.random()
+            self._phrase("por_encima" if q < 0.45 else "desviado")
             if q < 0.45:
                 self._speak("¡El balón sale por encima del travesaño!")
             elif q < 0.70:
@@ -606,7 +623,8 @@ class SetPieceResolver:
             f"{self.state.team_name(1)} {self.state.goals[1]}."
         )
         if team_idx == 0:
-            self._sfx("gol")
+            self._sfx(self._goal_sfx(team_idx))
+            self._phrase(goal_phrase(goal_type, wonder_goal))
             self._crowd_react("ovacion", 1.1)
         else:
             self._crowd_react("abucheo", 1.1)
@@ -857,23 +875,26 @@ class SetPieceResolver:
             self._speak(f"{name} saca de meta y {name} se queda con el balón.")
 
     # ------------------------------------------------------- Free Kicks & Penalties
-    def free_kick(self, att_idx: int) -> None:
+    def free_kick(self, att_idx: int, far: bool = False) -> None:
+        """Direct free kick with a wall. `far` is a kick from about 30 metres, in front of the box."""
         def_idx = 1 - att_idx
         taker, notice = self.state.designated_taker(att_idx, "libre")
         if notice:
             self._speak(notice)
-        self._speak(
-            f"Tiro libre peligroso para {self.state.team_name(att_idx)}. Lo cobra {taker.name}."
-        )
-        dist = self.state.rng.randint(1, 14)
+        kind = "Tiro libre lejano" if far else "Tiro libre peligroso"
+        self._speak(f"{kind} para {self.state.team_name(att_idx)}. Lo cobra {taker.name}.")
+        dist = 14 if far else self.state.rng.randint(1, 14)
         side = self.state.rng.choice(
             ("por el centro", "ligeramente a la izquierda", "ligeramente a la derecha")
         )
         plural = "" if dist == 1 else "s"
-        self._speak(
-            f"La falta es a {dist} metro{plural} fuera del área, {side}, "
-            f"a unos {dist + 16} metros del arco."
-        )
+        if far:
+            self._speak(f"La falta es frente a la media luna del área, {side}, a unos 30 metros del arco.")
+        else:
+            self._speak(
+                f"La falta es a {dist} metro{plural} fuera del área, {side}, "
+                f"a unos {dist + 16} metros del arco."
+            )
         if att_idx == 1:
             self._crowd_react("abucheo", 1.5)
             wall_size = 3 + self._choose(
@@ -885,14 +906,31 @@ class SetPieceResolver:
             )
             if self.state.abandoned:
                 return
+            ground = self._choose(
+                "¿Pones también un cocodrilo? Es un jugador tirado en el suelo detrás de la barrera, "
+                "el pescadito, que tapa los tiros rasantes.",
+                ["No, solo la barrera", "Sí, un cocodrilo detrás de la barrera"],
+                [70, 30],
+                None,
+                dead_ball=True,
+            )
+            if self.state.abandoned:
+                return
+            wall_ground = ground == 1
         else:
             wall_size = self.state.rng.choices((3, 4, 5), weights=[25, 50, 25])[0]
+            wall_ground = self.state.roll(0.12 if far else 0.30)
 
         wall_label = {3: "Tres", 4: "Cuatro", 5: "Cinco"}[wall_size]
         self._speak(
             f"El árbitro marca los nueve metros. {wall_label} jugadores de "
             f"{self.state.team_name(def_idx)} se acomodan en la barrera."
         )
+        if wall_ground:
+            self._speak(
+                f"Y detrás de la barrera, un jugador de {self.state.team_name(def_idx)} se tira al piso: "
+                "es el cocodrilo, o pescadito, que tapa los tiros por abajo."
+            )
         if self.state.roll(0.20):
             self._speak(
                 "La barrera avanza unos pasos y el árbitro la hace retroceder."
@@ -906,8 +944,9 @@ class SetPieceResolver:
                     "Disparo rasante por un costado",
                     "Centro al área",
                     "Pase corto",
+                    "Disparo por abajo, a ras de piso, bajo la barrera cuando salta",
                 ],
-                [16, 9, 45, 30],
+                [16, 9, 45, 30, 8],
                 None,
                 dead_ball=True,
             )
@@ -916,10 +955,13 @@ class SetPieceResolver:
             if taker not in self.state.xi[0]:
                 taker, _ = self.state.designated_taker(0, "libre")
         else:
-            choice = self.state.rng.choices((0, 1, 2, 3), weights=[16, 9, 45, 30])[0]
+            choice = self.state.rng.choices((0, 1, 2, 3, 4), weights=[16, 9, 45, 30, 6])[0]
 
-        if choice in (0, 1):
-            self._direct_free_kick(att_idx, taker, choice, wall_size, dist)
+        if choice in (0, 1, 4):
+            style = 2 if choice == 4 else choice
+            self._direct_free_kick(
+                att_idx, taker, style, wall_size, dist, wall_ground=wall_ground, far=far
+            )
         elif choice == 2:
             self.cross(att_idx, crosser=taker)
         else:
@@ -928,27 +970,107 @@ class SetPieceResolver:
             self._speak("Pase corto, se mantiene la posesión.")
             self.state.set_possession(att_idx, 2, carrier=rec)
 
+    def field_free_kick(self, att_idx: int, zone: int) -> None:
+        """Free kick taken from the zone where the foul happened, said out loud.
+
+        Far from goal there is no wall: the team passes or sends the ball long. In front
+        of the box (zone 2, closest band) it is a long free kick with a wall.
+        """
+        st = self.state
+        if zone == 2 and st.depth == 2:
+            self.free_kick(att_idx, far=True)
+            return
+        place = st.place_own() if att_idx == 0 else st.place_rival()  # follows the wording option
+        taker = st.pick_player(att_idx, {"DEF": 3.0, "MED": 3.5, "DEL": 0.6, "POR": 0.0})
+        team = st.team_name(att_idx)
+        if att_idx == 0:
+            self._speak(
+                f"Falta a tu favor {place}. La cobras desde ahí, sin moverla de lugar: "
+                f"{taker.name} pone el balón en el piso."
+            )
+        else:
+            self._speak(
+                f"Falta a favor de {team}, {place}. La cobrará {taker.name} desde ese mismo lugar."
+            )
+        in_rival_half = zone >= 2
+        if att_idx == 0:
+            labels = (
+                ["Centro al área", "Pase corto", "Balón largo al delantero"]
+                if in_rival_half
+                else ["Pase corto", "Pase largo hacia adelante"]
+            )
+            weights = [45, 35, 20] if in_rival_half else [65, 35]
+            pick = self._choose("¿Cómo cobras la falta?", labels, weights, None, dead_ball=True)
+            if self.state.abandoned:
+                return
+            if taker not in st.xi[0]:
+                taker = st.pick_player(0, {"DEF": 3.0, "MED": 3.5, "DEL": 0.6, "POR": 0.0})
+            action = labels[pick]
+        else:
+            action = st.rng.choices(
+                ["Centro al área", "Pase corto", "Balón largo"]
+                if in_rival_half
+                else ["Pase corto", "Balón largo"],
+                weights=[45, 35, 20] if in_rival_half else [65, 35],
+            )[0]
+        self._sfx("silbato")
+        self._sfx("balon", st.rng.uniform(-0.8, 0.8))
+        if action == "Centro al área":
+            self.cross(att_idx, crosser=taker)
+        elif action == "Pase corto":
+            rec = st.pick_receiver(att_idx, "corto", exclude=taker)
+            st.record_pass(att_idx, taker)
+            self._speak(f"{taker.name} toca en corto para {rec.name}. Se mantiene la posesión.")
+            st.set_possession(att_idx, zone, carrier=rec)
+        else:
+            if st.roll(0.55):
+                rec = st.pick_receiver(att_idx, "filtrado", exclude=taker)
+                st.record_pass(att_idx, taker)
+                self._speak(f"{taker.name} manda el balón largo y lo controla {rec.name}.")
+                st.set_possession(att_idx, min(3, zone + 1), carrier=rec)
+            else:
+                self._speak(f"{taker.name} manda el balón largo, pero la defensa rival lo despeja.")
+                st.set_possession(1 - att_idx, min(2, 3 - zone))
+
     def _direct_free_kick(
-        self, att_idx: int, taker: Player, style: int, wall_size: int, dist: int = 8
+        self,
+        att_idx: int,
+        taker: Player,
+        style: int,
+        wall_size: int,
+        dist: int = 8,
+        wall_ground: bool = False,
+        far: bool = False,
     ) -> None:
+        """Direct shot: style 0 over the wall, 1 low by the side, 2 low under the wall (jumping)."""
         def_idx = 1 - att_idx
         self._sfx("silbato")
         self._sfx("balon", self.state.rng.uniform(-0.8, 0.8))
         if style == 0:
             self._speak(f"{taker.name} levanta el balón por encima de la barrera.")
             block_prob = 0.05 + 0.035 * wall_size
-        else:
+        elif style == 1:
             self._speak(
                 f"{taker.name} dispara rasante, buscando el hueco junto a la barrera."
             )
-            block_prob = 0.10 + 0.05 * wall_size
+            block_prob = 0.10 + 0.05 * wall_size + (0.08 if wall_ground else 0.0)
+        else:
+            self._speak(
+                f"{taker.name} apunta a ras de piso, buscando pasar el balón por debajo de la barrera cuando salte."
+            )
+            block_prob = 0.08 + 0.04 * wall_size + (0.30 if wall_ground else 0.0)
+        if far:
+            block_prob *= 0.7
 
         if self.state.roll(block_prob):
             self.state.shots[att_idx] += 1
             self.state.shots_blocked[att_idx] += 1
             self.state.blocks[def_idx] += 1
             self._sfx("barrera")
-            self._speak("¡El balón da en la barrera!")
+            if style == 2 and wall_ground:
+                self._speak("¡El cocodrilo se tira al piso y le roba el balón al tirador!")
+            else:
+                self._speak("¡El balón da en la barrera!")
             self._announce_shots(att_idx)
             if self.state.roll(0.35):
                 self.rebound(att_idx, 1, False, 2)
@@ -958,12 +1080,16 @@ class SetPieceResolver:
                 self.state.set_possession(def_idx, 1)
             return
 
+        if style == 2:
+            self._speak("La barrera salta y el balón pasa por debajo.")
         mult = (
             1.4
             * {3: 1.08, 4: 1.0, 5: 0.93}[wall_size]
-            * (1.12 if style == 0 else 0.92)
+            * {0: 1.12, 1: 0.92, 2: 0.90}[style]
         )
         mult *= 1.12 if dist <= 4 else (0.88 if dist >= 10 else 1.0)
+        if far:
+            mult *= 0.6
         self.shot(
             att_idx,
             2,
@@ -975,6 +1101,7 @@ class SetPieceResolver:
 
     def penalty(self, att_idx: int) -> None:
         self._sfx("penal")
+        self._phrase("penal")
         self.state.lost_seconds += 40
         if att_idx == 1:
             self._crowd_react("abucheo", 2.0)
@@ -993,7 +1120,7 @@ class SetPieceResolver:
             elif outcome == "parada":
                 self.state.shots_on_target[att_idx] += 1
                 self.state.shots_saved[att_idx] += 1
-                self.state.saves[1 - att_idx] += 1
+                self.state.record_save(1 - att_idx)
             elif outcome == "poste":
                 self.state.shots_post[att_idx] += 1
             else:
@@ -1065,11 +1192,13 @@ class SetPieceResolver:
         if self.state.roll(miss):
             if self.state.roll(0.35):
                 self._sfx("poste")
+                self._phrase("palo")
                 self._speak("¡El balón da en el poste!")
                 if taker is not None and self.commentary is not None:
                     self.commentary.penalty_miss(taker, "poste")
                 return "poste"
             self._sfx("casi")
+            self._phrase("desviado")
             self._speak("El penal se va fuera.")
             if taker is not None and self.commentary is not None:
                 self.commentary.penalty_miss(taker, "fuera")
@@ -1078,6 +1207,7 @@ class SetPieceResolver:
             0.60 + (self.state.rating(def_idx, "gk") - 70) / 100.0 * 0.4
         ):
             self._sfx("parada")
+            self._phrase("atajada")
             self._speak(
                 f"¡El portero adivina y detiene el penal {PENALTY_DIRECTIONS[shot_dir + 1]}!"
             )
@@ -1244,7 +1374,9 @@ class SetPieceResolver:
                     taken[idx] += 1
                     if outcome == "gol":
                         score[idx] += 1
-                        self._sfx("gol")
+                        self._sfx(self._goal_sfx(idx))
+                        if idx == 0:
+                            self._phrase("gol_penal")
                         self._speak(
                             f"¡Gol! {self.state.team_name(0)} {score[0]}, "
                             f"{self.state.team_name(1)} {score[1]}."
@@ -1289,12 +1421,20 @@ class SetPieceResolver:
         zone_receiver: int,
         foul_type: str = "normal",
         victim: Player | None = None,
+        edge: bool = False,
     ) -> None:
+        """Whistle a foul against `offender_team`; `zone_receiver` is where the fouled team was.
+
+        The restart happens where the foul was: inside the box a penalty, at the box edge
+        (`edge`) a dangerous free kick, and anywhere else a free kick from that very zone.
+        """
         receiver_team = 1 - offender_team
+        if self._referee_waves_on(foul_type, zone_receiver, edge, receiver_team):
+            return
         self.state.fouls[offender_team] += 1
         heat_gain = {"normal": 7.5, "mano": 4.0, "tactica": 11.0, "barrida": 13.5}.get(
             foul_type, 7.5
-        )
+        ) * self.state.referee.heat_mod
         self.state.add_tension(heat_gain)
         self.state.shift_morale(receiver_team, -0.4)
         offender = self.state.pick_player(
@@ -1358,6 +1498,12 @@ class SetPieceResolver:
         if foul_type != "mano" and aggr >= 0.35:
             prob_y = min(0.82, prob_y + aggr * 0.22)
             prob_r = min(0.14, prob_r + max(0.0, aggr - 0.35) * 0.055)
+        # A side that is desperate or frustrated loses its head: harder fouls draw more cards.
+        recklessness = reckless_boost(self.state, offender_team)
+        if recklessness > 0.0:
+            prob_y = min(0.90, prob_y + 0.14 * recklessness)
+            prob_r = min(0.16, prob_r + 0.02 * recklessness)
+        prob_y, prob_r = self.state.referee.adjust_card_odds(prob_y, prob_r)
 
         roll = self.state.rng.random()
         card = None
@@ -1372,6 +1518,8 @@ class SetPieceResolver:
                 self.commentary.card(offender, yellow=card == "amarilla")
             else:
                 self.commentary.uncarded_contact()
+        if not self.state.suspended_match and offender in self.state.xi[offender_team]:
+            self._maybe_protest(offender_team, offender, carded=card is not None, aggr=aggr)
 
         # When match is heated, players can square up / push each other after a foul
         if (
@@ -1398,10 +1546,60 @@ class SetPieceResolver:
         self._notify_stoppage("la falta")
         if zone_receiver >= 3:
             self.var.review_penalty(offender_team, receiver_team, self.free_kick, self.penalty)
-        elif zone_receiver == 2:
+        elif edge:
             self.free_kick(receiver_team)
         else:
-            self._speak(f"Saque de falta para {self.state.team_name(receiver_team)}.")
+            self.field_free_kick(receiver_team, zone_receiver)
+
+    def _referee_waves_on(
+        self, foul_type: str, zone_receiver: int, edge: bool, receiver_team: int
+    ) -> bool:
+        """A permissive referee lets ordinary contact go: no foul, the fouled side keeps the ball."""
+        if foul_type != "normal" or edge or zone_receiver >= 3:
+            return False
+        if not self.state.roll(self.state.referee.advantage_chance):
+            return False
+        self.state.referee_log.advantages += 1
+        self.state.add_tension(1.5)  # unpunished contact keeps the match rough
+        self._speak(
+            self.state.rng.choice(
+                (
+                    "El árbitro deja seguir la jugada: no ve falta.",
+                    "El árbitro hace un gesto de ventaja y deja que siga el juego.",
+                    "Hubo contacto, pero el árbitro no pita y manda seguir.",
+                )
+            )
+        )
+        self.state.set_possession(receiver_team, zone_receiver)
+        return True
+
+    def _maybe_protest(self, team_idx: int, player: Player, *, carded: bool, aggr: float) -> None:
+        """Players of a rushed or heated team protest the call; the referee reacts by temperament."""
+        st = self.state
+        if st.turn - st.last_protest_turn < 3:
+            return
+        chance = 0.05 + 0.22 * st.desperation(team_idx) + 0.10 * aggr + (0.05 if carded else 0.0)
+        if not st.roll(chance):
+            return
+        st.last_protest_turn = st.turn
+        st.referee_log.protests += 1
+        st.lost_seconds += 10
+        club = st.team_name(team_idx)
+        self._speak(f"¡{player.name}, de {club}, protesta con vehemencia la decisión del árbitro!")
+        ref = st.referee
+        if st.roll(ref.protest_card_chance):
+            st.referee_log.protest_cards += 1
+            self.give_card(team_idx, player, "amarilla", "por protestar")
+            return
+        if ref.temperament == "dialogante":
+            st.referee_log.calmed += 1
+            st.add_tension(-ref.calming_effect)
+            self._speak("El árbitro lo escucha con calma, le explica su decisión y los ánimos se tranquilizan.")
+        elif ref.temperament == "autoritario":
+            self._speak("El árbitro lo frena con un gesto seco y le advierte que no tolerará más reclamos.")
+        else:
+            st.add_tension(-ref.calming_effect)
+            self._speak("El árbitro le llama la atención y le pide que se calme.")
 
     def give_card(
         self,
@@ -1411,6 +1609,7 @@ class SetPieceResolver:
         reason: str | None = None,
     ) -> None:
         self._sfx("tarjeta" if level == "amarilla" else "tarjeta_roja")
+        self._phrase("tarjeta_amarilla" if level == "amarilla" else "tarjeta_roja")
         self.state.lost_seconds += 20
         self.state.add_tension(6.0 if level == "amarilla" else 14.0)
         self.state.shift_morale(team_idx, -0.6 if level == "amarilla" else -2.2)

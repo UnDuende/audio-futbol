@@ -69,7 +69,8 @@ def test_half_ends_at_exactly_45_minutes() -> None:
 
 
 def test_added_time_reads_like_the_board_and_clock_restarts() -> None:
-    io, engine = _engine(5)
+    # The headless IO picks menu options at random, so this seed depends on the menu sizes.
+    io, engine = _engine(2)
     engine.play()
     assert any("Minuto 45 más 1" in m for m in io.messages)
     assert any("Minuto 90 más 1" in m for m in io.messages)

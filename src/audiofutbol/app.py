@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+import faulthandler
 import logging
 from pathlib import Path
 import traceback
+from typing import Any
 
 from audiofutbol.data.competition_loader import StadiumDirectory
 from audiofutbol.data.csv_loader import load_extra_national_teams, load_national_teams
@@ -12,6 +15,8 @@ from audiofutbol.data.save_manager import SaveManager
 from audiofutbol.engine.audio import AudioEngine
 from audiofutbol.engine.config import GameConfig
 from audiofutbol.engine.paths import AppPaths
+from audiofutbol.engine.phrases import PhraseLibrary
+from audiofutbol.engine.tts.piper_voices import PiperVoiceBank
 from audiofutbol.engine.tts.service import create_default_speech_service
 from audiofutbol.engine.updater import UpdateService
 from audiofutbol.engine.window import GameWindow, QuitRequested
@@ -46,6 +51,7 @@ class AudioFutbolApp:
         self.paths = AppPaths.detect(base_dir)
         self._headless = headless
         self.logger = _configure_logging(self.paths)
+        self._fault_file = self._enable_fault_log()
         self.config = GameConfig.load(self.paths.config_file)
         self.speech = create_default_speech_service(
             self.paths.dll_search_dirs(),
@@ -58,6 +64,24 @@ class AudioFutbolApp:
         self.stadiums = StadiumDirectory(self.paths)
         self.updater = UpdateService(self.paths)
         self.updater.clean_stale_staging()
+        self.voices = PiperVoiceBank(
+            self.paths.voices_dir, state_dir=self.paths.logs_dir, isolated=True
+        )
+        self.phrases = PhraseLibrary(self.paths, self.audio, self.config)
+        self.speech.add_silence_listener(self.audio.stop_voice)
+        self.speech.add_silence_listener(self.audio.stop_phrase)
+
+    def _enable_fault_log(self) -> Any:
+        """Write native crashes (segfaults) to logs/crash_nativo.log with the Python stack."""
+        try:
+            self.paths.logs_dir.mkdir(parents=True, exist_ok=True)
+            handle = open(self.paths.logs_dir / "crash_nativo.log", "a", encoding="utf-8")
+            handle.write(f"--- sesion {datetime.now():%Y-%m-%d %H:%M:%S} ---\n")
+            handle.flush()
+            faulthandler.enable(file=handle)
+            return handle
+        except Exception:
+            return None
 
     def run(self) -> int:
         self.logger.info("Starting AudioFutbol from %s", self.paths.base_dir)
@@ -83,7 +107,16 @@ class AudioFutbolApp:
                 loaded_from_csv=from_csv,
                 extra_national_teams=extra_teams,
                 updater=self.updater,
+                voices=self.voices,
+                phrases=self.phrases,
             )
+            if self.voices.crash_recovered and not self.window.headless:
+                self.speech.speak(
+                    "La voz de la cabina cerró el juego la vez anterior y se desactivó. "
+                    "Relator y analista se leerán con tu lector de pantalla."
+                )
+            if self.config.cabina and not self.window.headless:
+                self.voices.warm_up()
             manager = SceneManager(ctx, MainMenuScene())
             manager.run()
             return 0
@@ -103,6 +136,7 @@ class AudioFutbolApp:
             self.window.pause(3000)
             return 1
         finally:
+            self.voices.close()
             self.audio.stop_crowd_ambience()
             self.audio.stop_music(200)
             self.config.save(self.paths.config_file)

@@ -1,0 +1,150 @@
+# ============================================================
+# FRASES DE AUDIOFÚTBOL
+# Formato de cada línea:   categoria | voz | texto
+# voz = relator  o  analista
+# Las líneas que empiezan con # se ignoran.
+# Puedes agregar, borrar o cambiar frases. Después vuelve a correr
+# Generar_voces.bat y solo se crearán los audios nuevos.
+# ============================================================
+
+# ---------------- GRITOS DE GOL ----------------
+gol | relator | ¡Gooooooool! ¡Gol, gol, gol, gol!
+gol | relator | ¡Goooool! ¡Qué golazo, señoras y señores!
+gol | relator | ¡Gooooool! ¡Se desata la locura en las tribunas!
+gol | relator | ¡Gol! ¡Gol! ¡Gooooool! ¡No lo puedo creer!
+gol | relator | ¡Goooooool! ¡Y explota el estadio!
+gol | relator | ¡Gooool! ¡Qué manera de definir!
+gol | relator | ¡Gol! ¡Gol! ¡Gol! ¡Grítenlo con todo el pecho!
+gol | relator | ¡Gooooooooool! ¡Es de otro planeta!
+gol | relator | ¡Gol! ¡Golazo! ¡Gooooool! ¡Y se paraliza el mundo!
+gol | relator | ¡Gooool! ¡Aquí no hay nada que hacer para el portero!
+gol | relator | ¡Goooooool! ¡Y el que no grita, no tiene corazón!
+gol | relator | ¡Gooooool! ¡La red se infló como una vela!
+
+golazo | relator | ¡Qué golazo! ¡Merece verse mil veces!
+golazo | relator | ¡Pero qué golazo! ¡Con eso se paga la entrada!
+golazo | relator | ¡Golazo! ¡Una obra de arte!
+golazo | relator | ¡Goooool de otro mundo! ¡Qué barbaridad!
+golazo | relator | ¡Golazo, golazo, golazo! ¡Esto no se ve todos los días!
+
+gol_olimpico | relator | ¡Gol olímpico! ¡Directo desde la esquina a la red!
+gol_olimpico | relator | ¡Increíble! ¡Gol olímpico! ¡Nadie lo vio venir!
+
+gol_cabeza | relator | ¡Gol de cabeza! ¡Se elevó por encima de todos!
+gol_cabeza | relator | ¡Cabezazo y gol! ¡Qué salto, qué potencia!
+
+gol_chilena | relator | ¡Chilena! ¡Gol de chilena! ¡Esto es de museo!
+gol_chilena | relator | ¡Qué acrobacia! ¡Gol de chilena, señores!
+
+gol_penal | relator | ¡Gol de penal! ¡Con frialdad y sin temblar!
+gol_penal | relator | ¡Lo cobra y lo convierte! ¡Gol desde los doce pasos!
+
+gol_tiro_libre | relator | ¡Tiro libre y gol! ¡Qué disparo, por encima de la barrera!
+gol_tiro_libre | relator | ¡Gol de tiro libre! ¡El portero ni lo vio pasar!
+
+autogol | relator | ¡Autogol! ¡Se lo metió en su propia casa!
+autogol | relator | ¡Gol en contra! ¡Qué desgracia, qué desgracia!
+autogol | relator | ¡Ay, no! ¡Qué mala fortuna! Se mete en su propio arco.
+
+# ---------------- TIROS QUE NO ENTRAN ----------------
+por_encima | relator | Se va por encima del travesaño.
+por_encima | relator | ¡Uuuy! ¡Se va por encima!
+por_encima | relator | Remata y el balón se va muy por encima del arco.
+por_encima | relator | ¡Le pegó a las nubes! Se va por encima.
+por_encima | relator | Se va alto, altísimo. Casi le pega a un avión.
+por_encima | relator | El balón se va por encima, y el portero ni se despeinó.
+por_encima | relator | ¡Uy, qué cerca! Pero se va por encima del larguero.
+
+desviado | relator | Dispara y se va desviado, por un costado del arco.
+desviado | relator | Se va afuera, rozando el poste.
+desviado | relator | Tiro cruzado, y el balón sale por el fondo.
+
+palo | relator | ¡Al poste! ¡Pega en el poste!
+palo | relator | ¡El travesaño lo salva! ¡Pega en el travesaño!
+palo | relator | ¡Qué cerca, qué cerca! ¡Madera!
+
+atajada | relator | ¡Atajadón del portero!
+atajada | relator | ¡Qué manos! El arquero la saca como puede.
+atajada | relator | El portero se estira y desvía a tiro de esquina.
+atajada | relator | ¡Qué reflejos! El arquero le negó el gol.
+atajada | relator | El portero la agarra con seguridad.
+
+# ---------------- JUGADAS ----------------
+super_pase | relator | ¡Súper pase! ¡Qué visión de juego!
+pase_filtrado | relator | ¡Pase filtrado! ¡Lo deja solo frente al portero!
+pase_filtrado | relator | ¡Pase milimétrico entre los defensas!
+tecnica_depurada | relator | ¡Técnica depurada! Qué manera de controlar el balón.
+regate | relator | ¡Regate milagroso! ¡Los dejó parados!
+regate | relator | ¡Qué regate, señores! ¡Dejó al defensa sentado!
+solo_frente_portero | relator | ¡Está solo frente al portero!
+solo_frente_portero | relator | ¡Mano a mano con el arquero!
+recupera_balon | relator | Recupera el balón.
+recupera_balon | relator | Se queda con la pelota.
+
+# ---------------- REGLAMENTO ----------------
+falta | relator | Falta. El árbitro detiene el juego.
+falta | relator | Se escucha el silbato. Es falta.
+falta | relator | Fue una entrada fuerte. Falta clara.
+mano | relator | ¡Mano! El árbitro sanciona la falta.
+tarjeta_amarilla | relator | Tarjeta amarilla para el jugador.
+tarjeta_amarilla | relator | El árbitro saca la amarilla y anota el nombre.
+tarjeta_roja | relator | ¡Tarjeta roja! Se va expulsado.
+tarjeta_roja | relator | ¡Expulsión! El equipo se queda con uno menos.
+penal | relator | ¡Penal! ¡El árbitro señala el punto penal!
+penal | relator | ¡Es penal! ¡Se arma la discusión!
+tiro_esquina | relator | Tiro de esquina.
+tiro_esquina | relator | Se va al córner. Hay peligro en el área.
+saque_banda | relator | Saque de banda.
+saque_banda | relator | El balón sale por la banda. Saque lateral.
+saque_meta | relator | Saque de meta.
+fuera_juego | relator | Fuera de lugar. La bandera está arriba.
+var | relator | Atención, el árbitro va al monitor. Revisión del VAR.
+var | relator | El VAR está revisando la jugada.
+hacer_tiempo | relator | Qué casualidad: el jugador se tira al suelo justo ahora.
+hacer_tiempo | relator | Se pierde tiempo. El árbitro lo va a tener en cuenta.
+
+# ---------------- MOMENTOS DEL PARTIDO ----------------
+inicio_partido | relator | Muy buenas tardes, amigos del fútbol. Comienza el partido.
+inicio_partido | relator | ¡Bienvenidos! Los equipos ya están en la cancha. Rueda el balón.
+inicio_partido | relator | Se escucha el silbato y arranca el partido. ¡Que comience el espectáculo!
+medio_tiempo | relator | Termina el primer tiempo. Vamos al descanso.
+medio_tiempo | relator | Silbato del árbitro. Se acaba la primera mitad.
+segundo_tiempo | relator | Comienza el segundo tiempo. ¡Todo por decidir!
+final_partido | relator | ¡Se acabó! Final del partido.
+final_partido | relator | Pita el árbitro y termina el encuentro.
+trofeo | relator | ¡Y levanta la copa! ¡Campeones!
+trofeo | relator | ¡Entrega del trofeo! ¡Una noche para la historia!
+
+# ---------------- FRASES GRACIOSAS ----------------
+empate_cero | relator | Y de este partido, el cero a cero: donitas para el café.
+empate_cero | relator | Cero a cero. Un partido ideal para hacer la siesta.
+empate_cero | relator | Ni un gol, ni una pena. Así de aburrido está esto.
+arbitro_no_ve | relator | El árbitro dice que no vio nada. Seguro estaba pensando en el asado de mañana.
+arbitro_no_ve | relator | Esa fue falta hasta para mi abuela, y el árbitro ni se inmutó.
+arbitro_no_ve | relator | El árbitro anda en otro partido, en otro estadio y en otro planeta.
+local_pierde | relator | En la tribuna ya empezaron a revisar los horarios del último autobús.
+local_pierde | relator | El equipo local pierde, y se oyen suspiros hasta en la última fila.
+local_pierde | relator | Si esto sigue así, el entrenador va a tener que explicar muchas cosas.
+broma_jugador | relator | Ese pase salió con destino desconocido.
+broma_jugador | relator | Le llegó la pelota y se le olvidó cómo se usaba.
+broma_jugador | relator | Controló el balón con tanto cariño que el balón se fue sin despedirse.
+broma_jugador | relator | Ese disparo lo van a buscar todavía en el estacionamiento.
+broma_jugador | relator | Un regate espectacular, pero se le olvidó que el partido era otro.
+abucheo | relator | Y los silbidos caen desde la tribuna.
+aplauso | relator | La afición se pone de pie para aplaudir.
+
+# ---------------- ANALISTA ----------------
+analista_saludo | analista | Gracias, compañero. Qué gusto estar con ustedes en esta transmisión.
+analista_saludo | analista | Buenas tardes a todos. Hoy se viene un partido muy interesante.
+analista_gol | analista | Esa jugada fue muy bien trabajada desde la salida. Mereció el gol.
+analista_gol | analista | Fíjate cómo se movió el delantero para desmarcarse. Muy inteligente.
+analista_medio_tiempo | analista | El equipo debe ajustar la línea defensiva si no quiere sufrir en el segundo tiempo.
+analista_medio_tiempo | analista | Veo mejor al equipo con el balón en el medio campo. Hay que mantener ese ritmo.
+analista_cambios | analista | Los cambios le dieron aire fresco al equipo. Ahora juega más ordenado.
+analista_cambios | analista | El entrenador movió las piezas y cambió el planteamiento táctico. Veremos si funciona.
+analista_clima | analista | Con esta noche lluviosa el balón corre más rápido; hay que tener cuidado con los pases.
+analista_clima | analista | Con tanto viento, los tiros de larga distancia son muy difíciles de controlar.
+analista_clima | analista | El cielo despejado ayuda al espectáculo. Es un día perfecto para el fútbol.
+analista_final | analista | Un partido muy parejo. El equipo ganador aprovechó mejor sus oportunidades.
+analista_final | analista | Hay que reconocer el esfuerzo de ambos equipos. Fue un buen encuentro.
+analista_final | analista | Al final, la efectividad marcó la diferencia.

@@ -288,6 +288,12 @@ class NationsLeague:
         finally:
             self.step_idx = prev
 
+    def _calendar_venue(
+        self, round_idx: int, pair_idx: int, home: Team, venue_lookup: VenueLookup
+    ) -> tuple[str, str] | None:
+        """Where a scheduled match is played; hosted events override this."""
+        return venue_lookup(home)
+
     def calendar_lines(self, venue_lookup: VenueLookup) -> list[str]:
         out: list[str] = []
         for r, matches in enumerate(self.schedule):
@@ -303,7 +309,7 @@ class NationsLeague:
             a, b = pair
             is_home = a is self.user_team
             rival = b if is_home else a
-            venue = venue_lookup(a)
+            venue = self._calendar_venue(r, matches.index(pair), a, venue_lookup)
             place = f", en {venue[0]}, ciudad de {venue[1]}" if venue else ""
             score: tuple[int, int] | None = None
             for ph, x, y, gx, gy, _ in self.history:

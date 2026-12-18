@@ -1,0 +1,39 @@
+CAMBIOS: ARBITRO, CESPED, ANIMO Y BITACORA DE PARTIDOS (sobre AudioFutbol 0.19.0)
+
+TECLAS NUEVAS DURANTE EL PARTIDO
+  I  como es el arbitro y que ha sancionado
+  O  estado del cesped y riesgo de lesiones
+  U  animo de los dos equipos
+  J  figura del partido hasta ahora
+
+ARCHIVOS NUEVOS
+  src/audiofutbol/domain/match/officiating.py   perfil del arbitro
+  src/audiofutbol/domain/match/pitch.py         estado del cesped
+  src/audiofutbol/domain/match/morale.py        desesperacion y confianza
+  src/audiofutbol/domain/match/journal.py       figura del partido y entrada de bitacora
+  src/audiofutbol/data/match_journal.py         guardado en saves/bitacora_partidos.json
+  src/audiofutbol/scenes/journal_scene.py       menu de la bitacora y registro automatico
+  tests/test_referee_pitch_morale_journal.py    36 pruebas nuevas
+  tests/conftest.py                             las pruebas no escriben en saves/
+
+ARCHIVOS MODIFICADOS
+  domain/match/state.py, engine.py, set_pieces.py, substitutions.py, booth_lines.py
+  scenes/main_menu.py, match_scene.py, friendly.py
+  ui/widgets.py (teclas J, O y U), ui/rules_text.py, README.md, CHANGELOG.md
+  tests/test_match_engine.py (rival que pierde 2 a 0 tarde ahora esta "desesperado")
+  tests/test_club_cup_host_and_friendly.py ("Salir" paso del indice 4 al 5)
+
+NOTAS
+  - El menu principal tiene una opcion mas: Bitacora de partidos, antes de Opciones.
+  - Las 7 pruebas que ya fallaban (audios grabados que no vienen en el zip) siguen igual.
+  - El arbitro y el cesped usan un azar aparte, asi que no alteran el resto de un partido con semilla.
+
+AMBIENTE DE TRIBUNA LARGO Y SONIDO DE GOL LOCAL
+  sonidos/tribuna_ambiente_larga.ogg  12 minutos, sin corte al repetirse (copialo a tu carpeta sonidos)
+  sonidos/tribuna_canticos.ogg        canticos sobre publico real (opcional, queda comentado)
+  sonidos.txt                         tribuna = tribuna_ambiente_larga ; gol_local = tribuna_gol_euforia
+  scripts/mezclar_ambientes.py        mezcla dos ambientes largos en uno repetible
+  scripts/mezclar_canticos.py         mezcla canticos con un ambiente
+  El sonido de gol euforico solo suena en los goles de tu equipo cuando juegas de local
+  (evento gol_local). En visita, cancha neutral y goles del rival suena el gol normal.
+  engine/audio.py, domain/match/state.py, engine.py, set_pieces.py, tests/test_goal_sfx_home.py

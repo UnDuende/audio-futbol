@@ -37,3 +37,6 @@ AudioFutbol_Portable.zip
 .idea/
 .DS_Store
 Thumbs.db
+
+# Piper voice models (download with python -m piper.download_voices, see README)
+voces/*.onnx

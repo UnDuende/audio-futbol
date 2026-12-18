@@ -80,6 +80,25 @@ def _verify_bundled_dlls(exe: Path) -> None:
         )
 
 
+def _voice_args() -> list[str]:
+    """Bundle Piper (code, espeak data, onnxruntime) when it is installed."""
+    try:
+        import onnxruntime  # noqa: F401
+        import piper  # noqa: F401
+    except Exception:
+        return []
+    return [
+        "--hidden-import",
+        "piper",
+        "--hidden-import",
+        "audiofutbol.engine.tts.piper_worker",
+        "--collect-all",
+        "piper",
+        "--collect-all",
+        "onnxruntime",
+    ]
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     dist_dir = root / "dist"
@@ -106,6 +125,7 @@ def main() -> None:
         "comtypes",
         "--hidden-import",
         "comtypes.client",
+        *_voice_args(),
         str(root / "jugar.pyw"),
     ]
     subprocess.run(cmd, cwd=root, check=True, env=_build_env())
@@ -118,7 +138,17 @@ def main() -> None:
     portable_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(exe, portable_dir / "AudioFutbol.exe")
 
-    for folder_name in ("sonidos", "musica", "temas", "datos", "competiciones", "lib", "docs"):
+    for folder_name in (
+        "sonidos",
+        "musica",
+        "temas",
+        "datos",
+        "competiciones",
+        "lib",
+        "docs",
+        "voces",
+        "audios_generados",
+    ):
         src = root / folder_name
         if src.is_dir():
             shutil.copytree(src, portable_dir / folder_name)

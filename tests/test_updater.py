@@ -23,6 +23,7 @@ from audiofutbol.engine.updater import (
     ReleaseInfo,
     UpdateService,
     build_windows_update_batch_script,
+    independent_instance_env,
     format_changelog_for_speech,
     is_newer_version,
     parse_release_payload,
@@ -255,6 +256,24 @@ def test_windows_batch_script_generation(tmp_path: Path) -> None:
     assert "WAITPID=12345" in script
     assert "robocopy" in script
     assert "AudioFutbol.exe" in script
+    # The relaunched game must unpack itself again instead of reusing the old _MEI folder.
+    reset = script.index('set "PYINSTALLER_RESET_ENVIRONMENT=1"')
+    assert script.index("robocopy") < reset < script.index('start ""')
+
+
+def test_relaunch_environment_drops_inherited_pyinstaller_state() -> None:
+    inherited = {
+        "PATH": r"C:\Windows",
+        "_PYI_APPLICATION_HOME_DIR": r"C:\Temp\_MEI12345",
+        "_PYI_ARCHIVE_FILE": r"C:\Juego\AudioFutbol.exe",
+        "_PYI_PARENT_PROCESS_LEVEL": "1",
+        "_MEIPASS2": r"C:\Temp\_MEI12345",
+    }
+    env = independent_instance_env(inherited)
+    assert env["PYINSTALLER_RESET_ENVIRONMENT"] == "1"
+    assert env["PATH"] == r"C:\Windows"
+    assert not any(key.startswith("_PYI_") or key == "_MEIPASS2" for key in env)
+    assert "_PYI_ARCHIVE_FILE" in inherited  # the caller's mapping is left untouched
 
 
 def test_update_ui_flow_reads_changelog_before_deciding(tmp_path: Path) -> None:

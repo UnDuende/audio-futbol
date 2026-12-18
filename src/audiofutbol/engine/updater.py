@@ -262,6 +262,21 @@ def safe_extract_zip(zip_path: Path, extract_dir: Path) -> Path:
     return extract_root
 
 
+def independent_instance_env(base: dict[str, str] | None = None) -> dict[str, str]:
+    """Environment for a process that must outlive this one and relaunch the game.
+
+    Since PyInstaller 6.9 a child of a onefile build reuses the parent's unpacked `_MEI`
+    folder. The updater relaunches the game after this process exits and that folder is
+    deleted, so the new instance would fail to load python3XX.dll. Asking the bootloader to
+    reset its environment makes the relaunched game unpack itself again.
+    """
+    env = dict(os.environ if base is None else base)
+    for key in [k for k in env if k.upper().startswith("_PYI_") or k.upper() == "_MEIPASS2"]:
+        del env[key]
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    return env
+
+
 def build_windows_update_batch_script(
     staging_payload_dir: Path,
     install_dir: Path,
@@ -292,6 +307,8 @@ def build_windows_update_batch_script(
         "",
         ":apply_update",
         'robocopy "%SRC%" "%DST%" /E /MOVE /R:5 /W:1 /NFL /NDL /NJH /NJS /NP >nul',
+        # Relaunch as a new top-level instance: never reuse the old onefile _MEI folder.
+        'set "PYINSTALLER_RESET_ENVIRONMENT=1"',
         'start "" /D "%DST%" "%DST%\\%EXE%"',
         'rmdir /S /Q "%STAGE%" 2>nul',
         "endlocal",
@@ -534,6 +551,7 @@ class UpdateService:
                     cwd=str(self.paths.base_dir),
                     creationflags=creation_flags,
                     close_fds=True,
+                    env=independent_instance_env(),
                 )
                 return (
                     True,

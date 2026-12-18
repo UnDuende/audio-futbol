@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar
+## v0.20.1
 
 - **Reinicio tras actualizar desde el juego:** después de instalar una actualización, el juego se reabría con el error «Failed to load Python DLL ... python312.dll». El ejecutable nuevo intentaba usar la carpeta temporal de la versión anterior, que ya se había borrado al cerrarse. Ahora el actualizador lo abre como una instancia nueva. La corrección se aplica a partir de las actualizaciones que se instalen desde esta versión; si te pasó antes, cierra el aviso y abre `AudioFutbol.exe` otra vez: la actualización ya quedó instalada.
 
